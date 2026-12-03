@@ -1,0 +1,215 @@
+{% extends "layouts/base.html" %}
+{% block title %}{{ quiz.title }} | QuizVerse{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/quiz-details.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="quiz-details-page">
+    <div class="details-breadcrumb">
+        <a href="{{ url_for('main.index') }}">
+            <i class="bi bi-house-door"></i> Home
+        </a>
+        <i class="bi bi-chevron-right"></i>
+        <a href="{{ url_for('quiz.browse') }}">Explore Quizzes</a>
+        <i class="bi bi-chevron-right"></i>
+        <span>{{ quiz.title }}</span>
+    </div>
+
+    <div class="details-layout">
+        <div class="details-main">
+            <div class="details-category">
+                <i class="bi {{ quiz.category.icon if quiz.category else 'bi-collection' }}"></i>
+                {{ quiz.category.name if quiz.category else 'General Knowledge' }}
+            </div>
+
+            <h1>{{ quiz.title }}</h1>
+            <p class="details-description">
+                {{ quiz.description or 'Challenge yourself, strengthen your knowledge, and discover how much you know.' }}
+            </p>
+
+            <div class="details-tags">
+                <span class="difficulty-tag difficulty-{{ quiz.difficulty }}">
+                    <i class="bi bi-bar-chart"></i>
+                    {{ quiz.difficulty|capitalize }}
+                </span>
+
+                <span>
+                    <i class="bi bi-question-circle"></i>
+                    {{ quiz.questions|length }} Questions
+                </span>
+
+                <span>
+                    <i class="bi bi-clock"></i>
+                    {{ quiz.time_limit_minutes or 'No' }}
+                    {% if quiz.time_limit_minutes %}Minutes{% else %}Time Limit{% endif %}
+                </span>
+            </div>
+
+            <div class="details-illustration">
+                <div class="illustration-content">
+                    <span class="illustration-label">YOUR NEXT CHALLENGE</span>
+                    <h2>Knowledge grows<br>with every question.</h2>
+                    <p>Take your time, think critically, and give it your best.</p>
+
+                    <div class="illustration-decoration decoration-one">
+                        <i class="bi bi-lightbulb"></i>
+                    </div>
+                    <div class="illustration-decoration decoration-two">
+                        <i class="bi bi-trophy"></i>
+                    </div>
+                    <div class="illustration-decoration decoration-three">
+                        <i class="bi bi-stars"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="details-section">
+                <div class="section-heading">
+                    <div>
+                        <span class="section-eyebrow">BEFORE YOU BEGIN</span>
+                        <h2>Quiz overview</h2>
+                    </div>
+                    <i class="bi bi-journal-check"></i>
+                </div>
+
+                <div class="overview-grid">
+                    <div class="overview-item">
+                        <div class="overview-icon icon-purple">
+                            <i class="bi bi-patch-question"></i>
+                        </div>
+                        <div>
+                            <span>Questions</span>
+                            <strong>{{ quiz.questions|length }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="overview-item">
+                        <div class="overview-icon icon-teal">
+                            <i class="bi bi-stopwatch"></i>
+                        </div>
+                        <div>
+                            <span>Time limit</span>
+                            <strong>
+                                {% if quiz.time_limit_minutes %}
+                                    {{ quiz.time_limit_minutes }} min
+                                {% else %}
+                                    Unlimited
+                                {% endif %}
+                            </strong>
+                        </div>
+                    </div>
+
+                    <div class="overview-item">
+                        <div class="overview-icon icon-amber">
+                            <i class="bi bi-award"></i>
+                        </div>
+                        <div>
+                            <span>Passing score</span>
+                            <strong>{{ quiz.passing_score }}%</strong>
+                        </div>
+                    </div>
+
+                    <div class="overview-item">
+                        <div class="overview-icon icon-blue">
+                            <i class="bi bi-lightning-charge"></i>
+                        </div>
+                        <div>
+                            <span>Difficulty</span>
+                            <strong>{{ quiz.difficulty|capitalize }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="details-section instructions-section">
+                <div class="section-heading">
+                    <div>
+                        <span class="section-eyebrow">PLAY SMART</span>
+                        <h2>Instructions</h2>
+                    </div>
+                    <i class="bi bi-info-circle"></i>
+                </div>
+
+                <ul class="instruction-list">
+                    <li>
+                        <i class="bi bi-check-circle-fill"></i>
+                        Read every question carefully before selecting an answer.
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle-fill"></i>
+                        {% if quiz.time_limit_minutes %}
+                            Complete the quiz within the allocated time.
+                        {% else %}
+                            Work through the questions at your own pace.
+                        {% endif %}
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle-fill"></i>
+                        Aim for at least {{ quiz.passing_score }}% to pass this quiz.
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle-fill"></i>
+                        Review your results after completing the challenge.
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <aside class="details-sidebar">
+            <div class="start-card">
+
+                <div class="start-card-icon">
+                    <i class="bi bi-rocket-takeoff"></i>
+                </div>
+
+                <span class="start-eyebrow">READY TO LEARN?</span>
+                <h2>Take the challenge</h2>
+                <p>Put your knowledge to the test and see how well you perform.</p>
+
+                {% if quiz.questions|length > 0 %}
+                    <a href="{{ url_for('quiz.begin', slug=quiz.slug) }}" class="start-quiz-btn">
+                        Start Quiz
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                {% else %}
+                    <button class="start-quiz-btn" disabled>
+                        Coming Soon
+                        <i class="bi bi-hourglass-split"></i>
+                    </button>
+                {% endif %}
+
+                <div class="start-card-divider"></div>
+                <div class="start-summary">
+                    <div>
+                        <i class="bi bi-check2-circle"></i>
+                        <span>Passing score</span>
+                        <strong>{{ quiz.passing_score }}%</strong>
+                    </div>
+
+                    <div>
+                        <i class="bi bi-list-check"></i>
+                        <span>Total questions</span>
+                        <strong>{{ quiz.questions|length }}</strong>
+                    </div>
+
+                    <div>
+                        <i class="bi bi-clock-history"></i>
+                        <span>Duration</span>
+                        <strong>
+                            {{ quiz.time_limit_minutes ~ ' min' if quiz.time_limit_minutes else 'Flexible' }}
+                        </strong>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('quiz.browse') }}" class="back-to-quizzes">
+                    <i class="bi bi-arrow-left"></i>
+                    Explore other quizzes
+                </a>
+
+            </div>
+        </aside>
+    </div>
+</section>
+{% endblock %}

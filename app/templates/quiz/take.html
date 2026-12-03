@@ -1,0 +1,184 @@
+{% extends "layouts/base.html" %}
+{% block title %}{{ quiz.title }} | QuizVerse{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/quiz-take.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="quiz-taking-page">
+    <div class="quiz-taking-header">
+        <div class="quiz-taking-heading">
+            <a href="{{ url_for('quiz.details', slug=quiz.slug) }}" class="quiz-back-link">
+                <i class="bi bi-arrow-left"></i>
+                Exit quiz
+            </a>
+
+            <div class="quiz-taking-title">
+                <span class="quiz-category-label">
+                    <i class="bi bi-mortarboard-fill"></i>
+                    {{ quiz.category.name }}
+                </span>
+                <h1>{{ quiz.title }}</h1>
+                <p>Focus, think carefully, and do your best.</p>
+            </div>
+        </div>
+
+        <div class="quiz-timer-card">
+            <span class="timer-label">
+                <i class="bi bi-stopwatch"></i>
+                Time remaining
+            </span>
+            <strong id="quizTimer">
+                {{ '%02d'|format(quiz.time_limit_minutes or 0) }}:00
+            </strong>
+        </div>
+    </div>
+
+    <div class="quiz-progress-section">
+        <div class="quiz-progress-information">
+            <span>Quiz progress</span>
+            <strong>
+                <span id="currentQuestionNumber">1</span>
+                / {{ questions|length }}
+            </strong>
+        </div>
+
+        <div class="quiz-progress-track">
+            <div class="quiz-progress-fill" id="quizProgress"></div>
+        </div>
+    </div>
+
+    <div class="quiz-taking-layout">
+        <main class="quiz-question-panel">
+            <div class="question-panel-top">
+                <span class="question-number-badge" id="questionBadge">
+                    QUESTION 01
+                </span>
+
+                <span class="question-points">
+                    <i class="bi bi-star-fill"></i>
+                    {{ questions[0].points }} point{{ 's' if questions[0].points != 1 else '' }}
+                </span>
+            </div>
+
+            <form id="quizAnswerForm" method="POST" action="{{ url_for('quiz.submit', attempt_id=attempt.id) }}">
+                <input 
+                    type="hidden" 
+                    name="csrf_token" 
+                    value="{{ csrf_token() }}">
+
+                {% for question in questions %}
+                <div class="quiz-question {% if loop.first %}active{% endif %}"
+                    data-question="{{ loop.index }}"
+                    data-question-id="{{ question.id }}"
+                    data-points="{{ question.points }}">
+                
+                    <div class="question-heading">
+                        <span>Question {{ loop.index }}</span>
+                        <h2>{{ question.question_text }}</h2>
+                    </div>
+
+                    <div class="question-options">
+                        {% set options = {
+                            'A': question.option_a,
+                            'B': question.option_b,
+                            'C': question.option_c,
+                            'D': question.option_d
+                        } %}
+
+                        {% set option_order = option_orders.get(
+                            question.id|string,
+                            ['A', 'B', 'C', 'D']
+                        ) %}
+
+                        {% for letter in option_order %}
+                            {% set option = options[letter] %}
+
+                            {% if option %}
+                                <label class="question-option">
+                                    <input
+                                        type="radio"
+                                        name="answers[{{ question.id }}]"
+                                        value="{{ letter }}">
+
+                                    <span class="option-letter">{{ ['A', 'B', 'C', 'D'][loop.index0] }}</span>
+                                    <span class="option-text">{{ option }}</span>
+                                    <span class="option-check">
+                                        <i class="bi bi-check-lg"></i>
+                                    </span>
+                                </label>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+
+                <div class="question-navigation">
+                    <button type="button" class="question-nav-btn previous-question" id="previousQuestion" disabled>
+                        <i class="bi bi-arrow-left"></i>
+                        Previous
+                    </button>
+
+                    <button type="button" class="question-nav-btn next-question" id="nextQuestion">
+                        Next question
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+
+                    <button type="submit" class="question-nav-btn submit-quiz-btn" id="submitQuiz" hidden>
+                        Submit quiz
+                        <i class="bi bi-check-circle"></i>
+                    </button>
+                </div>
+            </form>
+        </main>
+
+        <aside class="quiz-question-sidebar">
+            <div class="question-sidebar-heading">
+                <div>
+                    <h3>Question navigator</h3>
+                    <p>Jump to any question</p>
+                </div>
+                <i class="bi bi-grid-3x3-gap-fill"></i>
+            </div>
+
+            <div class="question-number-grid">
+                {% for question in questions %}
+                <button type="button" class="question-number {% if loop.first %}current{% endif %}" data-go-question="{{ loop.index }}" aria-label="Go to question {{ loop.index }}">
+                    {{ loop.index }}
+                </button>
+                {% endfor %}
+            </div>
+
+            <div class="question-legend">
+                <div>
+                    <span class="legend-dot answered-dot"></span>
+                    Answered
+                </div>
+                <div>
+                    <span class="legend-dot current-dot"></span>
+                    Current
+                </div>
+                <div>
+                    <span class="legend-dot unanswered-dot"></span>
+                    Unanswered
+                </div>
+            </div>
+
+            <div class="quiz-sidebar-reminder">
+                <i class="bi bi-lightbulb-fill"></i>
+                <div>
+                    <strong>Keep going!</strong>
+                    <p>Review your answers before submitting your quiz.</p>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/quiz-taking.js') }}" defer></script>
+{% endblock %}
+

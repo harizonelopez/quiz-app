@@ -1,0 +1,230 @@
+{% extends "layouts/base.html" %}
+{% block title %}Quiz Results | QuizVerse{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/quiz-result.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="quiz-results-page">
+    <!-- Results Header -->
+    <div class="results-hero">
+        <div class="results-hero-content">
+            <span class="results-eyebrow">
+                <i class="bi bi-award-fill"></i>
+                QUIZ COMPLETED
+            </span>
+
+            <h1>Your results are in!</h1>
+            <p>You've completed
+                <strong>{{ quiz.title }}</strong>.
+                Here's how you performed.
+            </p>
+        </div>
+
+        <div class="results-hero-icon">
+            <i class="bi bi-trophy-fill"></i>
+        </div>
+    </div>
+    
+    <!-- Actions -->
+    <div class="results-actions">
+        <a href="{{ url_for('quiz.details', slug=quiz.slug) }}" class="btn btn-primary">
+            <i class="bi bi-arrow-repeat"></i>
+            Try again
+        </a>
+
+        <a href="{{ url_for('quiz.browse') }}" class="btn btn-outline-light">
+            <i class="bi bi-grid"></i>
+            Explore more quizzes
+        </a>
+        <!--
+        <a href="{{ url_for('player.dashboard') }}" class="btn btn-outline-light">
+            <i class="bi bi-speedometer2"></i>
+            Dashboard
+        </a>-->
+    </div>
+
+    <!-- Performance Summary -->
+    <div class="results-summary">
+        <div class="score-card">
+            <div class="score-ring" style="--score: {{ attempt.percentage }}%;">
+                <div class="score-ring-inner">
+                    <strong>{{ attempt.percentage|round|int }}%</strong>
+                    <span>Your score</span>
+                </div>
+            </div>
+
+            {% if attempt.percentage >= quiz.passing_score %}
+                <span class="result-status passed">
+                    <i class="bi bi-check-circle-fill"></i>
+                    Passed
+                </span>
+                <p>Excellent work! You've achieved the required score.</p>
+            {% else %}
+                <span class="result-status failed">
+                    <i class="bi bi-arrow-repeat"></i>
+                    Keep Practising
+                </span>
+                <p>You're making progress. Review your answers and try again.</p>
+            {% endif %}
+        </div>
+
+        <div class="results-statistics">
+            <div class="result-stat">
+                <span class="result-stat-icon correct-icon">
+                    <i class="bi bi-check-lg"></i>
+                </span>
+                <div>
+                    <strong>{{ attempt.correct_answers }}</strong>
+                    <span>Correct answers</span>
+                </div>
+            </div>
+
+            <div class="result-stat">
+                <span class="result-stat-icon wrong-icon">
+                    <i class="bi bi-x-lg"></i>
+                </span>
+                <div>
+                    <strong>{{ attempt.wrong_answers }}</strong>
+                    <span>Incorrect or unanswered</span>
+                </div>
+            </div>
+
+            <div class="result-stat">
+                <span class="result-stat-icon question-icon">
+                    <i class="bi bi-question-circle"></i>
+                </span>
+                <div>
+                    <strong>{{ attempt.total_questions }}</strong>
+                    <span>Total questions</span>
+                </div>
+            </div>
+
+            <div class="result-stat">
+                <span class="result-stat-icon time-icon">
+                    <i class="bi bi-stopwatch"></i>
+                </span>
+                <div>
+                    <strong>
+                        {{ '%02d:%02d'|format(attempt.time_taken_seconds // 60, attempt.time_taken_seconds % 60) }}
+                    </strong>
+                    <span>Time taken</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Answer Review -->
+    <div class="answer-review-section">
+        <div class="section-heading">
+            <div>
+                <span class="section-eyebrow">LEARNING REVIEW</span>
+                <h2>Review your answers</h2>
+                <p>Understand what you got right and where you can improve.</p>
+            </div>
+
+            <span class="review-count">
+                {{ attempt.answers|length }} questions reviewed
+            </span>
+        </div>
+
+        <div class="answer-review-list">
+            {% for answer in attempt.answers|sort(attribute='question.order') %}
+                {% set question = answer.question %}
+                <article class="answer-review-card">
+                    <div class="answer-review-header">
+                        <span class="question-number">
+                            Question {{ loop.index }}
+                        </span>
+
+                        {% if answer.is_correct %}
+                            <span class="answer-result correct">
+                                <i class="bi bi-check-circle-fill"></i>
+                                Correct
+                            </span>
+
+                        {% else %}
+                            <span class="answer-result incorrect">
+                                <i class="bi bi-x-circle-fill"></i>
+                                Incorrect
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <h3>{{ question.question_text }}</h3>
+
+                    <div class="review-options">
+
+                        {% set options = [
+                            ('A', question.option_a),
+                            ('B', question.option_b),
+                            ('C', question.option_c),
+                            ('D', question.option_d)
+                        ] %}
+
+                        {% for letter, option_text in options %}
+                            {% if option_text %}
+                                <div class="review-option
+                                    {% if letter == question.correct_answer %}
+                                        option-correct
+                                    {% elif letter == answer.selected_answer %}
+                                        option-wrong
+                                    {% endif %}">
+
+                                    <span class="option-letter">
+                                        {{ letter }}
+                                    </span>
+
+                                    <span class="option-text">
+                                        {{ option_text }}
+                                    </span>
+
+                                    {% if letter == question.correct_answer %}
+                                        <i class="bi bi-check-circle-fill"></i>
+                                    {% elif letter == answer.selected_answer %}
+                                        <i class="bi bi-x-circle-fill"></i>
+                                    {% endif %}
+
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    {% if not answer.selected_answer %}
+                        <div class="answer-feedback unanswered">
+                            <i class="bi bi-info-circle-fill"></i>
+                            You didn't answer this question.
+                        </div>
+                    {% endif %}
+
+                    {% if question.explanation %}
+                        <div class="answer-explanation">
+                            <strong>
+                                <i class="bi bi-lightbulb-fill"></i>
+                                Explanation
+                            </strong>
+                            <p>{{ question.explanation }}</p>
+                        </div>
+                    {% endif %}
+
+                    <div class="question-points">
+                        <span>Points earned</span>
+                        <strong>
+                            {{ answer.points_earned }} / {{ question.points or 1 }}
+                        </strong>
+                    </div>
+                </article>
+
+            {% else %}
+                <div class="empty-review">
+                    <i class="bi bi-journal-text"></i>
+                    <h3>No answer records found</h3>
+                    <p>There are no saved answers available for this attempt.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}

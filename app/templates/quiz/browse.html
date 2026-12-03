@@ -1,0 +1,233 @@
+{% extends "layouts/base.html" %}
+{% block title %}Explore Quizzes | QuizVerse{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/quiz-browse.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="quiz-discovery">
+    <!-- Hero -->
+    <div class="quiz-discovery-hero">
+        <div class="quiz-hero-content">
+            <span class="quiz-eyebrow">
+                <i class="bi bi-compass-fill"></i>
+                EXPLORE YOUR POTENTIAL
+            </span>
+
+            <h1>Discover your next 
+                <span>challenge.</span>
+            </h1>
+            <p>Explore interactive quizzes, strengthen your knowledge, and turn curiosity into achievement.</p>
+
+            <div class="quiz-hero-stats">
+                <div>
+                    <i class="bi bi-collection-fill"></i>
+                    <span>{{ quizzes.total }} Available Quizzes</span>
+                </div>
+                <div>
+                    <i class="bi bi-bookmarks-fill"></i>
+                    <span>{{ categories|length }} Learning Categories</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="quiz-hero-decoration">
+            <div class="quiz-decoration-card decoration-one">
+                <i class="bi bi-lightning-charge-fill"></i>
+                <span>Challenge yourself</span>
+            </div>
+
+            <div class="quiz-decoration-card decoration-two">
+                <i class="bi bi-trophy-fill"></i>
+                <span>Earn achievements</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and filters -->
+    <div class="quiz-filter-panel">
+        <div class="quiz-section-heading">
+            <div>
+                <span class="quiz-section-eyebrow">FIND YOUR NEXT QUIZ</span>
+                <h2>Explore quizzes</h2>
+            </div>
+
+            <span class="quiz-result-count">
+                {{ quizzes.total }} results
+            </span>
+        </div>
+
+        <form method="GET" action="{{ url_for('quiz.browse') }}" class="quiz-filter-form">
+            <div class="quiz-search-box">
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ search_query }}"
+                    placeholder="Search subjects, topics or quizzes..."
+                    aria-label="Search quizzes">
+
+                <button type="submit">
+                    Search
+                </button>
+            </div>
+
+            <div class="quiz-filter-controls">
+                <div class="quiz-filter-field">
+                    <label for="categoryFilter">
+                        <i class="bi bi-grid-fill"></i>
+                        Category
+                    </label>
+
+                    <select name="category" id="categoryFilter">
+                        <option value="">All categories</option>
+
+                        {% for category in categories %}
+                            <option value="{{ category.slug }}" {% if selected_category == category.slug %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="quiz-filter-field">
+                    <label for="difficultyFilter">
+                        <i class="bi bi-bar-chart-fill"></i>
+                        Difficulty
+                    </label>
+
+                    <select name="difficulty" id="difficultyFilter">
+                        <option value="">All levels</option>
+                        <option value="easy" {% if selected_difficulty == "easy" %}selected{% endif %}>Easy</option>
+                        <option value="medium" {% if selected_difficulty == "medium" %}selected{% endif %}>Medium</option>
+                        <option value="hard" {% if selected_difficulty == "hard" %}selected{% endif %}>Hard</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="quiz-apply-filter">
+                    <i class="bi bi-sliders"></i>
+                    Apply filters
+                </button>
+
+                <a href="{{ url_for('quiz.browse') }}" class="quiz-reset-filter">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    Reset
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Quiz listings -->
+    <div class="quiz-listing-section">
+        <div class="quiz-listing-heading">
+            <div>
+                <span class="quiz-section-eyebrow">KEEP LEARNING</span>
+                <h2>Available challenges</h2>
+            </div>
+        </div>
+
+        {% if quizzes.items %}
+            <div class="quiz-card-grid">
+
+                {% for item in quizzes.items %}
+                    <article class="discovery-quiz-card">
+                        <div class="discovery-card-top">
+                            <span class="quiz-category-label">
+                                <i class="bi bi-bookmark-fill"></i>
+                                {{ item.category.name }}
+                            </span>
+
+                            <span class="quiz-difficulty difficulty-{{ item.difficulty }}">
+                                {{ item.difficulty|capitalize }}
+                            </span>
+                        </div>
+
+                        <div class="discovery-card-icon">
+                            <i class="bi bi-journal-richtext"></i>
+                        </div>
+
+                        <h3>{{ item.title }}</h3>
+                        <p class="discovery-quiz-description">
+                            {{ item.description or "Explore this challenge and test your knowledge." }}
+                        </p>
+
+                        <div class="discovery-quiz-meta">
+                            <span>
+                                <i class="bi bi-patch-question"></i>
+                                {{ item.questions|length }} Questions
+                            </span>
+
+                            <span>
+                                <i class="bi bi-clock"></i>
+
+                                {% if item.time_limit_minutes %}
+                                    {{ item.time_limit_minutes }} min
+                                {% else %}
+                                    No time limit
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <div class="discovery-card-footer">
+                            <span>
+                                <i class="bi bi-award"></i>
+                                Pass: {{ item.passing_score }}%
+                            </span>
+
+                            <a href="{{ url_for('quiz.details', slug=item.slug) }}" class="quiz-preview-link" aria-label="View {{ item.title }}">
+                                Explore
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+
+                    </article>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if quizzes.pages > 1 %}
+                <nav class="quiz-pagination" aria-label="Quiz pagination">
+
+                    {% if quizzes.has_prev %}
+                        <a href="{{ url_for('quiz.browse', page=quizzes.prev_num, q=search_query, category=selected_category, difficulty=selected_difficulty) }}">
+                            <i class="bi bi-chevron-left"></i>
+                            Previous
+                        </a>
+                    {% endif %}
+
+                    <span>
+                        Page {{ quizzes.page }} of {{ quizzes.pages }}
+                    </span>
+
+                    {% if quizzes.has_next %}
+                        <a href="{{ url_for('quiz.browse', page=quizzes.next_num, q=search_query, category=selected_category, difficulty=selected_difficulty) }}">
+                            Next
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    {% endif %}
+
+                </nav>
+            {% endif %}
+        {% else %}
+
+            <div class="quiz-empty-state">
+                <div class="quiz-empty-icon">
+                    <i class="bi bi-search"></i>
+                </div>
+
+                <h3>No quizzes found</h3>
+                <p>We couldn't find any quizzes matching your current search or filters. Try changing your search criteria.</p>
+
+                <a href="{{ url_for('quiz.browse') }}">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    View all quizzes
+                </a>
+            </div>
+
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}
