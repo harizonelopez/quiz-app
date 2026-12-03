@@ -1,38 +1,60 @@
-# Byte-compiled / optimized / DLL files
-app/__pycache__/
-__pycache__/
-*.py[cod]
-*.pyo
+# Environment variables
+.env
+.env.*
+!.env.example
 
-# Virtual environment
+# Virtual environments
+.venv/
 venv/
 env/
-ENV/
-.venv/
-.env/
 
-# Flask & Python-related
+# Python cache and compiled files
+__pycache__/
+/__pycache__/
+*.py[cod]
+*$py.class
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# Flask
 instance/
+.webassets-cache/
+flask_session/
+
+# Databases
 *.db
+*.sqlite
 *.sqlite3
+
+# Database migrations
+# Keep migration scripts tracked
+# migrations/
+
+# Logs
 *.log
 
-# OS and Editor junk
-.DS_Store
-Thumbs.db
+# IDE and editor settings
 .vscode/
 .idea/
+*.swp
+*.swo
 
-# Python egg and dist files
-*.egg-info/
-dist/
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Build and distribution
 build/
+dist/
+*.egg-info/
 
-# User data
-app/leaderboard.json
-flask_session/
-docs/
-
-# If using dotenv for secrets
-.env
-
+# Documentation build output
+site/
+seed_quizzes.py
