@@ -1,0 +1,278 @@
+{% extends "layouts/base.html" %}
+{% block title %}QuizVerse | Learn. Challenge. Achieve.{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+{% endblock %}
+
+{% block content %}  
+<!-- HERO SECTION -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="hero-badge">
+                    <i class="bi bi-stars"></i>
+                    A smarter way to learn
+                </span>
+
+                <h1 class="hero-title mt-4">
+                    Turn your curiosity into
+                    <span class="text-gradient">knowledge.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Explore interactive quizzes, challenge your knowledge,
+                    track your progress and become a better learner every day.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="{{ url_for('quiz.browse') }}" class="btn btn-primary btn-lg">
+                        Start learning
+                        <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+                    <!--
+                    <a href="{{ url_for('quiz.browse') }}" class="btn btn-outline-light btn-lg">
+                        Discover QuizVerse
+                    </a>-->
+                </div>
+
+                <div class="hero-trust mt-4">
+                    <span><i class="bi bi-check-circle-fill"></i> Learn at your pace</span>
+                    <span><i class="bi bi-check-circle-fill"></i> Track your growth</span>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="hero-image-wrapper">
+                    <img
+                        src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1100&q=85"
+                        alt="Students learning together"
+                        class="hero-image"
+                    >
+                    <div class="hero-image-overlay"></div>
+
+                    <div class="floating-card floating-card-top">
+                        <div class="floating-icon">
+                            <i class="bi bi-lightbulb-fill"></i>
+                        </div>
+                        <div>
+                            <strong>Keep discovering</strong>
+                            <small>Knowledge starts with curiosity</small>
+                        </div>
+                    </div>
+
+                    <div class="floating-card floating-card-bottom">
+                        <div class="floating-icon achievement-icon">
+                            <i class="bi bi-trophy-fill"></i>
+                        </div>
+                        <div>
+                            <strong>Every challenge counts</strong>
+                            <small>Learn. Improve. Achieve.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- LEARNING BENEFITS -->
+<section class="learning-section section-spacing">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="section-label">THE QUIZVERSE EXPERIENCE</span>
+
+            <h2 class="section-heading mt-2">
+                More than just taking quizzes
+            </h2>
+
+            <p class="section-description mx-auto">
+                Build knowledge through interactive learning,
+                meaningful challenges and measurable progress.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card surface surface-card h-100">
+                    <div class="feature-icon purple-icon">
+                        <i class="bi bi-journal-richtext"></i>
+                    </div>
+
+                    <h5>Explore subjects</h5>
+                    <p>Discover learning opportunities across different academic and professional fields.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card surface surface-card h-100">
+                    <div class="feature-icon teal-icon">
+                        <i class="bi bi-stopwatch"></i>
+                    </div>
+
+                    <h5>Take challenges</h5>
+                    <p>Test your understanding through engaging quizzes and timed challenges.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card surface surface-card h-100">
+                    <div class="feature-icon amber-icon">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+
+                    <h5>Track progress</h5>
+                    <p>Understand your performance and identify opportunities to improve.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card surface surface-card h-100">
+                    <div class="feature-icon pink-icon">
+                        <i class="bi bi-award"></i>
+                    </div>
+
+                    <h5>Earn achievements</h5>
+                    <p>Celebrate milestones, earn rewards and stay motivated as you learn.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SUBJECT AREAS -->
+<section class="subjects-section section-spacing">
+    <div class="container">
+        <div class="row align-items-end mb-5">
+            <div class="col-lg-8">
+                <span class="section-label">EXPAND YOUR KNOWLEDGE</span>
+
+                <h2 class="section-heading mt-2">Discover a world of learning</h2>
+                <p class="section-description">From technology to science, explore subjects that challenge your thinking and expand your horizons.</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="subject-card">
+                    <i class="bi bi-code-slash"></i>
+                    <h5>Technology</h5>
+                    <span>Explore digital knowledge</span>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="subject-card">
+                    <i class="bi bi-calculator"></i>
+                    <h5>Mathematics</h5>
+                    <span>Strengthen your reasoning</span>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="subject-card">
+                    <i class="bi bi-atom"></i>
+                    <h5>Science</h5>
+                    <span>Understand the world</span>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="subject-card">
+                    <i class="bi bi-globe2"></i>
+                    <h5>Geography</h5>
+                    <span>Discover our planet</span>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="subject-card">
+                    <i class="bi bi-clock-history"></i>
+                    <h5>History</h5>
+                    <span>Explore the past</span>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="subject-card">
+                    <i class="bi bi-lightbulb"></i>
+                    <h5>General Knowledge</h5>
+                    <span>Learn something new</span>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="subject-card">
+                    <i class="bi bi-briefcase"></i>
+                    <h5>Business</h5>
+                    <span>Develop practical insight</span>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="subject-card">
+                    <i class="bi bi-book"></i>
+                    <h5>Literature</h5>
+                    <span>Explore words and ideas</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- LEARNING IMAGE SECTION -->
+<section class="inspiration-section section-spacing">
+    <div class="container">
+        <div class="inspiration-panel">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7">
+                    <span class="section-label">YOUR LEARNING JOURNEY</span>
+
+                    <h2 class="section-heading mt-3">
+                        Small steps today.
+                        <span class="text-gradient">Greater knowledge tomorrow.</span>
+                    </h2>
+
+                    <p>Whether you're preparing for an exam, exploring a new subject or simply curious, QuizVerse gives you a place to keep learning.</p>
+
+                    <a href="{{ url_for('player.dashboard') }}" class="btn btn-primary mt-3">
+                        Access your learning journey
+                        <i class="bi bi-arrow-up-right ms-2"></i>
+                    </a>
+                </div>
+
+                <div class="col-lg-5">
+                    <img
+                        src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=900&q=85"
+                        alt="Students participating in a learning environment"
+                        class="inspiration-image"
+                        loading="lazy"
+                    >
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FINAL CALL TO ACTION -->
+<section class="cta-section">
+    <div class="container text-center">
+        <div class="cta-content">
+            <i class="bi bi-mortarboard-fill cta-icon"></i>
+
+            <h2>Ready to challenge what you know?</h2>
+            <p>Start your learning journey with QuizVerse today.</p>
+
+            <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg cta-button">
+                Create a free account
+                <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

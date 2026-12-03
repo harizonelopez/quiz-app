@@ -1,0 +1,231 @@
+{% extends "layouts/base.html" %}
+{% block title %}My Dashboard | QuizVerse{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/player-dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="player-dashboard">
+    <!-- Welcome section -->
+    <div class="dashboard-welcome">
+        <div>
+            <span class="welcome-label">
+                <i class="bi bi-stars"></i>
+                YOUR LEARNING SPACE
+            </span>
+
+            <h1>Welcome back, {{ current_user.username }}!</h1>
+            <p>
+                Every challenge is an opportunity to grow.
+                Keep building your knowledge, one quiz at a time.
+            </p>
+
+            <a href="{{ url_for('quiz.browse') }}" class="btn btn-primary">
+                <i class="bi bi-compass"></i>
+                Explore quizzes
+                <i class="bi bi-arrow-up-right"></i>
+            </a>
+        </div>
+
+        <div class="welcome-icon">
+            <i class="bi bi-mortarboard-fill"></i>
+        </div>
+    </div>
+
+    <!-- Learning statistics -->
+    <div class="dashboard-stats">
+        <div class="stat-card stat-purple">
+            <div class="stat-icon">
+                <i class="bi bi-journal-check"></i>
+            </div>
+
+            <div>
+                <span>Total Attempts</span>
+                <h3>{{ total_attempts }}</h3>
+                <small>Quizzes attempted</small>
+            </div>
+        </div>
+
+        <div class="stat-card stat-teal">
+            <div class="stat-icon">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+
+            <div>
+                <span>Average Score</span>
+                <h3>{{ average_score }}%</h3>
+                <small>Overall performance</small>
+            </div>
+        </div>
+
+        <div class="stat-card stat-orange">
+            <div class="stat-icon">
+                <i class="bi bi-award"></i>
+            </div>
+
+            <div>
+                <span>Achievements</span>
+                <h3>{{ unlocked_achievements|length }}</h3>
+                <small>Of {{ total_achievements }} available</small>
+            </div>
+        </div>
+
+        <div class="stat-card stat-blue">
+            <div class="stat-icon">
+                <i class="bi bi-collection"></i>
+            </div>
+
+            <div>
+                <span>Learning Categories</span>
+                <h3>{{ categories|length }}</h3>
+                <small>Subjects to explore</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Learning shortcuts -->
+    <section class="dashboard-section" id="learning-categories">
+        <div class="section-heading">
+            <div>
+                <span class="section-eyebrow">YOUR LEARNING INTERESTS</span>
+                <h2>Explore Subjects</h2>
+                <p>Choose a subject and discover challenges in that area.</p>
+            </div>
+
+            <a href="{{ url_for('quiz.browse') }}" class="quiz-preview-link">
+                View all quizzes
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        {% if categories %}
+            <div class="category-grid">
+
+                {% for category in categories %}
+                    <a href="{{ url_for('quiz.browse', category=category.slug) }}"
+                       class="category-card">
+
+                        <div class="category-icon">
+                            <i class="bi {{ category.icon }}"></i>
+                        </div>
+
+                        <h3>{{ category.name }}</h3>
+                        <p>{{ category.description or "Explore this subject and expand your knowledge." }}</p>
+
+                        <span class="category-action">
+                            Explore subject
+                            <i class="bi bi-arrow-up-right"></i>
+                        </span>
+
+                    </a>
+                {% endfor %}
+
+            </div>
+        {% else %}
+
+            <div class="empty-state">
+                <i class="bi bi-collection"></i>
+                <h3>No categories available yet</h3>
+                <p>Learning subjects will appear here once they are added.</p>
+            </div>
+
+        {% endif %}
+    </section>
+
+    <!-- Recent activity and achievements -->
+    <div class="dashboard-bottom">
+        <!-- Recent activity -->
+        <section class="dashboard-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="section-eyebrow">YOUR LEARNING JOURNEY</span>
+                    <h2>Recent Activity</h2>
+                </div>
+
+                <i class="bi bi-clock-history"></i>
+            </div>
+
+            {% if recent_attempts %}
+                <div class="activity-list">
+                    {% for attempt in recent_attempts %}
+                        <div class="activity-item">
+                            <div class="activity-icon">
+                                <i class="bi bi-journal-check"></i>
+                            </div>
+
+                            <div class="activity-details">
+                                <h4>{{ attempt.quiz.title }}</h4>
+                                <span>
+                                    {{ attempt.completed_at.strftime('%d %b %Y') if attempt.completed_at else 'In progress' }}
+                                </span>
+                            </div>
+
+                            <div class="activity-score">
+                                <strong>
+                                    {{ "%.1f"|format(attempt.percentage or 0) }}%
+                                </strong>
+                                <span>Score</span>
+                            </div>
+
+                        </div>
+                    {% endfor %}
+
+                </div>
+            {% else %}
+
+                <div class="empty-state compact-empty">
+                    <i class="bi bi-hourglass-split"></i>
+                    <h3>Your journey starts here</h3>
+                    <p>Complete your first quiz to see your learning activity.</p>
+
+                    <a href="{{ url_for('quiz.browse') }}" class="quiz-preview-link">
+                        Find a quiz
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- Achievements -->
+        <section class="dashboard-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="section-eyebrow">CELEBRATE YOUR GROWTH</span>
+                    <h2>Achievements</h2>
+                </div>
+
+                <i class="bi bi-trophy"></i>
+            </div>
+
+            {% if unlocked_achievements %}
+                <div class="achievement-list">
+                    {% for achievement in unlocked_achievements %}
+                        <div class="achievement-item">
+                            <div class="achievement-icon">
+                                <i class="bi {{ achievement.icon }}"></i>
+                            </div>
+
+                            <div>
+                                <h4>{{ achievement.name }}</h4>
+                                <p>{{ achievement.description }}</p>
+                            </div>
+
+                        </div>
+                    {% endfor %}
+
+                </div>
+            {% else %}
+
+                <div class="empty-state compact-empty">
+                    <i class="bi bi-award"></i>
+                    <h3>Your next milestone awaits</h3>
+                    <p>Keep completing quizzes to unlock achievements.</p>
+                </div>
+
+            {% endif %}
+        </section>
+    </div>
+</section>
+{% endblock %}
