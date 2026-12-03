@@ -1,0 +1,203 @@
+{% extends "layouts/admin-base.html" %}
+{% block title %}Learners | QuizVerse Admin{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin-learners.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="learners-page">
+    <!-- Page Header -->
+    <div class="learners-header">
+        <div>
+            <span class="learners-eyebrow">USER MANAGEMENT</span>
+            <h1>Learners</h1>
+            <p>Manage learner accounts and monitor their platform activity.</p>
+        </div>
+
+        <div class="learners-header-icon">
+            <i class="bi bi-people-fill"></i>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="learners-stats">
+        <div class="learner-stat-card">
+            <div class="learner-stat-icon total">
+                <i class="bi bi-people"></i>
+            </div>
+            <div>
+                <span>Total Learners</span>
+                <h3>{{ total_learners }}</h3>
+            </div>
+        </div>
+
+        <div class="learner-stat-card">
+            <div class="learner-stat-icon active">
+                <i class="bi bi-person-check"></i>
+            </div>
+            <div>
+                <span>Active Accounts</span>
+                <h3>{{ active_learners }}</h3>
+            </div>
+        </div>
+
+        <div class="learner-stat-card">
+            <div class="learner-stat-icon inactive">
+                <i class="bi bi-person-x"></i>
+            </div>
+            <div>
+                <span>Inactive Accounts</span>
+                <h3>{{ inactive_learners }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="learners-toolbar">
+        <form method="GET" action="{{ url_for('admin.learners') }}" class="learners-search-form">
+            <div class="learners-search">
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ search }}"
+                    placeholder="Search by username or email..."
+                    aria-label="Search learners">
+            </div>
+
+            <select name="status" aria-label="Filter by account status">
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>
+                    All Accounts
+                </option>
+                <option value="active" {% if status_filter == 'active' %}selected{% endif %}>
+                    Active
+                </option>
+                <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>
+                    Inactive
+                </option>
+            </select>
+
+            <button type="submit" class="learners-filter-btn">
+                <i class="bi bi-funnel"></i>
+                Filter
+            </button>
+
+            {% if search or status_filter != 'all' %}
+                <a href="{{ url_for('admin.learners') }}" class="learners-reset-btn">
+                    Reset
+                </a>
+            {% endif %}
+        </form>
+
+        <span class="learners-result-count">
+            {{ learners|length }} learner{{ '' if learners|length == 1 else 's' }} found
+        </span>
+    </div>
+
+    <!-- Learners Table -->
+    <div class="learners-table-panel">
+        <div class="learners-table-heading">
+            <div>
+                <h2>Registered Learners</h2>
+                <p>Account information and registration activity</p>
+            </div>
+
+            <i class="bi bi-person-lines-fill"></i>
+        </div>
+
+        {% if learners %}
+            <div class="learners-table-wrapper">
+                <table class="learners-table">
+                    <thead>
+                        <tr>
+                            <th>Learner</th>
+                            <th>Email Address</th>
+                            <th>Date Registered</th>
+                            <th>Last Login</th>
+                            <th>Account Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for learner in learners %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('admin.learner_details', learner_id=learner.id) }}" class="learner-details-link">
+                                        <div class="learner-identity">
+                                            <div class="learner-avatar">
+                                                {{ learner.username[0]|upper }}
+                                            </div>
+
+                                            <div>
+                                                <strong>{{ learner.username }}</strong>
+                                                <span>Player #{{ learner.id }}</span>
+                                            </div>
+                                        </div>
+                                        <i class="bi bi-arrow-up-right learner-view-icon"></i>
+                                    </a>
+                                </td>
+
+                                <td>
+                                    <span class="learner-email">
+                                        {{ learner.email }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="learner-date">
+                                        {{ learner.created_at.strftime('%d %b %Y') if learner.created_at else '—' }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="learner-date">
+                                        {{ learner.last_login_at.strftime('%d %b %Y, %H:%M') if learner.last_login_at else 'Never' }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if learner.is_active %}
+                                        <span class="learner-status active">
+                                            <span></span>
+                                            Active
+                                        </span>
+                                    {% else %}
+                                        <span class="learner-status inactive">
+                                            <span></span>
+                                            Inactive
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+            <div class="learners-empty-state">
+                <div class="learners-empty-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+
+                <h3>No learners found</h3>
+                <p>
+                    {% if search or status_filter != 'all' %}
+                        Try changing your search or account status filter.
+                    {% else %}
+                        Registered learner accounts will appear here.
+                    {% endif %}
+                </p>
+
+                {% if search or status_filter != 'all' %}
+                    <a href="{{ url_for('admin.learners') }}">
+                        Clear filters
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

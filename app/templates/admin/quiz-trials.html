@@ -1,0 +1,216 @@
+{% extends "layouts/admin-base.html" %}
+{% block title %}Quiz Trials | QuizVerse Admin{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin-quiz-trials.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="quiz-trials-page">
+    <div class="trials-header">
+        <div>
+            <span class="trials-eyebrow">
+                <i class="bi bi-clipboard-data-fill"></i>
+                PERFORMANCE MANAGEMENT
+            </span>
+            <h1>Quiz Trials</h1>
+            <p>Monitor learner attempts, review performance and track quiz activity.</p>
+        </div>
+
+        <div class="trials-header-icon">
+            <i class="bi bi-activity"></i>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="trials-stats-grid">
+        <div class="trial-stat-card">
+            <div class="trial-stat-icon purple">
+                <i class="bi bi-collection-play-fill"></i>
+            </div>
+            <div>
+                <span>Total Attempts</span>
+                <h3>{{ total_attempts }}</h3>
+            </div>
+        </div>
+
+        <div class="trial-stat-card">
+            <div class="trial-stat-icon green">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <div>
+                <span>Completed</span>
+                <h3>{{ completed_attempts }}</h3>
+            </div>
+        </div>
+
+        <div class="trial-stat-card">
+            <div class="trial-stat-icon amber">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+            <div>
+                <span>In Progress</span>
+                <h3>{{ in_progress_attempts }}</h3>
+            </div>
+        </div>
+
+        <div class="trial-stat-card">
+            <div class="trial-stat-icon blue">
+                <i class="bi bi-bar-chart-fill"></i>
+            </div>
+            <div>
+                <span>Average Score</span>
+                <h3>{{ average_score }}%</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="trials-toolbar">
+        <form method="GET" action="{{ url_for('admin.quiz_trials') }}" class="trials-filter-form">
+            <div class="trials-search">
+                <i class="bi bi-search"></i>
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ search }}"
+                    placeholder="Search learner or quiz...">
+            </div>
+
+            <select name="status" aria-label="Filter by attempt status">
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>
+                    All statuses
+                </option>
+                <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>
+                    Completed
+                </option>
+                <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>
+                    In Progress
+                </option>
+            </select>
+
+            <button type="submit" class="trials-filter-btn">
+                <i class="bi bi-funnel-fill"></i>
+                Apply filters
+            </button>
+
+            {% if search or status_filter != 'all' %}
+            <a href="{{ url_for('admin.quiz_trials') }}" class="trials-reset-btn">
+                <i class="bi bi-arrow-counterclockwise"></i>
+                Reset
+            </a>
+            {% endif %}
+
+        </form>
+    </div>
+
+    <!-- Attempts Table -->
+    <div class="trials-table-card">
+        <div class="trials-table-heading">
+            <div>
+                <h2>All Quiz Attempts</h2>
+                <p>Review individual learner quiz sessions</p>
+            </div>
+
+            <span class="trials-count">
+                {{ attempts|length }} records
+            </span>
+        </div>
+
+        {% if attempts %}
+        <div class="table-responsive">
+            <table class="trials-table">
+                <thead>
+                    <tr>
+                        <th>LEARNER</th>
+                        <th>QUIZ</th>
+                        <th>DIFFICULTY</th>
+                        <th>STATUS</th>
+                        <th>SCORE</th>
+                        <th>TIME TAKEN</th>
+                        <th>STARTED</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for attempt in attempts %}
+                    <tr>
+                        <td>
+                            <div class="trial-learner">
+                                <div class="trial-avatar">
+                                    {{ attempt.user.username[0]|upper }}
+                                </div>
+                                <div>
+                                    <strong>{{ attempt.user.username }}</strong>
+                                    <small>{{ attempt.user.email }}</small>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="trial-quiz-title">
+                                {{ attempt.quiz.title }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="trial-difficulty {{ attempt.quiz.difficulty|lower }}">
+                                {{ attempt.quiz.difficulty|capitalize }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="trial-status {{ attempt.status|lower|replace('_', '-') }}">
+                                {{ attempt.status|replace('_', ' ')|capitalize }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="trial-score">
+                                <strong>{{ attempt.percentage|round(1) }}%</strong>
+                                <small>{{ attempt.correct_answers }}/{{ attempt.total_questions }} correct</small>
+                            </div>
+                        </td>
+
+                        <td>
+                            {% set minutes = (attempt.time_taken_seconds // 60) %}
+                            {% set seconds = (attempt.time_taken_seconds % 60) %}
+                            <span class="trial-duration">
+                                {{ "%02d"|format(minutes) }}:{{ "%02d"|format(seconds) }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="trial-date">
+                                {{ attempt.started_at.strftime('%d %b %Y') }}
+                            </span>
+                            <small class="trial-time">
+                                {{ attempt.started_at.strftime('%I:%M %p') }}
+                            </small>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+        <div class="trials-empty-state">
+            <div class="empty-icon">
+                <i class="bi bi-clipboard-x"></i>
+            </div>
+            <h3>No quiz attempts found</h3>
+            <p>
+                {% if search or status_filter != 'all' %}
+                    Try adjusting your search or filters.
+                {% else %}
+                    Quiz attempts will appear here when learners start taking quizzes.
+                {% endif %}
+            </p>
+        </div>
+        {% endif %}
+
+    </div>
+
+</section>
+{% endblock %}

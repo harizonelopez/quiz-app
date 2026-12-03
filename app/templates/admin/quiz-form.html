@@ -1,0 +1,209 @@
+{% extends "layouts/admin-base.html" %}
+{% block title %}{{ page_title }} | QuizVerse{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin-quizzes.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="admin-quiz-form-page">
+    <div class="quiz-form-header">
+        <div>
+            <span class="quizzes-eyebrow">
+                <i class="bi bi-journal-plus"></i>
+                CONTENT MANAGEMENT
+            </span>
+            <h1>{{ page_title }}</h1>
+            <p>
+                {% if quiz %}
+                    Update the details and settings of this quiz.
+                {% else %}
+                    Set up your quiz before adding its questions.
+                {% endif %}
+            </p>
+        </div>
+
+        <a href="{{ url_for('admin.quizzes') }}" class="quiz-back-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to Quizzes
+        </a>
+    </div>
+
+    <form method="POST" class="quiz-form">
+        {{ form.hidden_tag() }}
+
+        <div class="quiz-form-layout">
+            <div class="quiz-form-main">
+                <div class="quiz-form-panel">
+                    <div class="quiz-form-panel-heading">
+                        <div class="quiz-form-panel-icon">
+                            <i class="bi bi-card-text"></i>
+                        </div>
+                        <div>
+                            <h2>Basic Information</h2>
+                            <p>Give your quiz a clear identity.</p>
+                        </div>
+                    </div>
+
+                    <div class="quiz-form-field">
+                        {{ form.title.label }}
+                        {{ form.title(class="quiz-input", placeholder="e.g. Python Fundamentals") }}
+                        {% for error in form.title.errors %}
+                            <span class="quiz-field-error">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="quiz-form-field">
+                        {{ form.description.label }}
+                        {{ form.description(
+                            class="quiz-input quiz-textarea",
+                            rows="5",
+                            placeholder="Describe what learners will cover in this quiz..."
+                        ) }}
+                        {% for error in form.description.errors %}
+                            <span class="quiz-field-error">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="quiz-form-field">
+                        {{ form.category_id.label }}
+                        {{ form.category_id(class="quiz-input") }}
+                        {% for error in form.category_id.errors %}
+                            <span class="quiz-field-error">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="quiz-form-panel">
+                    <div class="quiz-form-panel-heading">
+                        <div class="quiz-form-panel-icon settings">
+                            <i class="bi bi-sliders"></i>
+                        </div>
+                        <div>
+                            <h2>Quiz Configuration</h2>
+                            <p>Control difficulty, duration and passing requirements.</p>
+                        </div>
+                    </div>
+
+                    <div class="quiz-form-two-columns">
+                        <div class="quiz-form-field">
+                            {{ form.difficulty.label }}
+                            {{ form.difficulty(class="quiz-input") }}
+                            {% for error in form.difficulty.errors %}
+                                <span class="quiz-field-error">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+
+                        <div class="quiz-form-field">
+                            {{ form.time_limit_minutes.label }}
+                            {{ form.time_limit_minutes(
+                                class="quiz-input",
+                                placeholder="e.g. 15",
+                                min="1",
+                                max="300"
+                            ) }}
+                            {% for error in form.time_limit_minutes.errors %}
+                                <span class="quiz-field-error">{{ error }}</span>
+                            {% endfor %}
+                            <small>Leave empty for no time limit.</small>
+                        </div>
+
+                        <div class="quiz-form-field">
+                            {{ form.passing_score.label }}
+                            {{ form.passing_score(
+                                class="quiz-input",
+                                min="1",
+                                max="100",
+                                placeholder="e.g. 60"
+                            ) }}
+                            {% for error in form.passing_score.errors %}
+                                <span class="quiz-field-error">{{ error }}</span>
+                            {% endfor %}
+                            <small>Percentage required to pass.</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quiz-form-panel">
+                    <div class="quiz-form-panel-heading">
+                        <div class="quiz-form-panel-icon options">
+                            <i class="bi bi-shuffle"></i>
+                        </div>
+                        <div>
+                            <h2>Quiz Behaviour</h2>
+                            <p>Choose how questions and answers appear to learners.</p>
+                        </div>
+                    </div>
+
+                    <label class="quiz-checkbox-row">
+                        {{ form.randomize_questions(class="quiz-checkbox") }}
+                        <span>
+                            <strong>Randomise Questions</strong>
+                            <small>Present questions in a different order for each attempt.</small>
+                        </span>
+                    </label>
+
+                    <label class="quiz-checkbox-row">
+                        {{ form.randomize_options(class="quiz-checkbox") }}
+                        <span>
+                            <strong>Randomise Answer Options</strong>
+                            <small>Shuffle answer choices for each attempt.</small>
+                        </span>
+                    </label>
+
+                    <label class="quiz-checkbox-row">
+                        {{ form.show_explanations(class="quiz-checkbox") }}
+                        <span>
+                            <strong>Show Answer Explanations</strong>
+                            <small>Display explanations when learners review their answers.</small>
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <aside class="quiz-form-sidebar">
+                <div class="quiz-form-panel publish-panel">
+                    <div class="quiz-form-panel-heading">
+                        <div class="quiz-form-panel-icon publish">
+                            <i class="bi bi-globe2"></i>
+                        </div>
+                        <div>
+                            <h2>Publication</h2>
+                            <p>Control quiz visibility.</p>
+                        </div>
+                    </div>
+
+                    {% if quiz %}
+                        <label class="quiz-publish-toggle">
+                            {{ form.is_published(class="quiz-checkbox") }}
+                            <span>
+                                <strong>Publish Quiz</strong>
+                                <small>Make this quiz available to learners.</small>
+                            </span>
+                        </label>
+                    {% else %}
+                        <div class="quiz-draft-notice">
+                            <i class="bi bi-info-circle"></i>
+                            <div>
+                                <strong>New quizzes start as drafts</strong>
+                                <p>Save this quiz first, then add questions before publishing it.</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="quiz-form-panel quiz-form-actions">
+                    <h2>Ready to save?</h2>
+                    <p>Review your settings before saving your quiz.</p>
+
+                    {{ form.submit(class="quiz-save-btn", value="Update Quiz" if quiz else "Create Quiz") }}
+
+                    <a href="{{ url_for('admin.quizzes') }}" class="quiz-cancel-btn">
+                        Cancel
+                    </a>
+                </div>
+            </aside>
+        </div>
+    </form>
+</section>
+{% endblock %}

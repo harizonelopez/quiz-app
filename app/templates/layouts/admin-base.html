@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}QuizVerse Admin{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-base.css') }}">
+
+    {% block styles %}{% endblock %}
+</head>
+
+<body class="admin-body">
+    <div class="admin-shell">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <a href="{{ url_for('admin.dashboard') }}" class="admin-brand">
+                <span class="brand-icon">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </span>
+                <span>
+                    <strong>QuizVerse</strong>
+                    <small>ADMINISTRATION</small>
+                </span>
+            </a>
+
+            <div class="sidebar-section-label">WORKSPACE</div>
+            <nav class="admin-navigation">
+                <a href="{{ url_for('admin.dashboard') }}" class="admin-nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                    <i class="bi bi-grid-1x2-fill"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="{{ url_for('admin.categories') }}" class="admin-nav-link {% if request.endpoint in ['admin.categories', 'admin.add_category', 'admin.edit_category'] %}active{% endif %}">
+                    <i class="bi bi-collection"></i>
+                    <span>Categories</span>
+                </a>
+                
+                <a href="{{ url_for('admin.quizzes') }}" class="admin-nav-link {% if request.endpoint in ['admin.quizzes', 'admin.add_quiz', 'admin.edit_quiz'] %}active{% endif %}">
+                    <i class="bi bi-journal-richtext"></i>
+                    <span>Quizzes</span>
+                </a>
+                
+                <a href="{{ url_for('admin.questions') }}" class="admin-nav-link {% if request.endpoint in ['admin.questions', 'admin.add_question', 'admin.edit_question'] %}active{% endif %}">
+                    <i class="bi bi-patch-question"></i>
+                    <span>Questions</span>
+                </a>
+
+                <div class="sidebar-section-label">
+                    MANAGEMENT
+                </div>
+
+                <a href="{{ url_for('admin.learners') }}" class="admin-nav-link {% if request.endpoint in ['admin.learners', 'admin.learner_details', 'admin.toggle_learner'] %}active{% endif %}">
+                    <i class="bi bi-people-fill"></i>
+                    <span>Learners</span>
+                </a>
+
+                <a href="{{ url_for('admin.quiz_trials') }}" class="admin-nav-link {% if request.endpoint in ['admin.quiz_trials'] %}active{% endif %}">
+                    <i class="bi bi-clipboard-data-fill"></i>
+                    <span>Quiz trials</span>
+                </a>
+
+                <a href="{{ url_for('admin.reports') }}" class="admin-nav-link {% if request.endpoint == 'admin.reports' %}active{% endif %}">
+                    <i class="bi bi-bar-chart-fill"></i>
+                    <span>Reports</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="{{ url_for('main.index') }}" class="admin-nav-link">
+                    <i class="bi bi-box-arrow-up-right"></i>
+                    <span>Visit Quiz Verse</span>
+                </a>
+
+                <form method="POST" action="{{ url_for('auth.logout') }}">
+                    <input 
+                        type="hidden" 
+                        name="csrf_token" 
+                        value="{{ csrf_token() }}">
+
+                    <button type="submit" class="admin-logout">
+                        <i class="bi bi-box-arrow-left"></i>
+                        <span>Sign Out</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Area -->
+        <main class="admin-main">
+            <header class="admin-topbar">
+                <button type="button"
+                        class="sidebar-toggle"
+                        id="sidebarToggle"
+                        aria-label="Toggle sidebar">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <div class="topbar-heading">
+                    <span>Quiz Verse Control Center</span>
+                </div>
+
+                <div class="admin-profile">
+                    <div class="admin-profile-icon">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+
+                    <div class="admin-profile-details">
+                        <strong>{{ current_user.username }}</strong>
+                        <small>Administrator</small>
+                    </div>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="admin-flash-container">
+                            {% for category, message in messages %}
+                                <div class="admin-flash admin-flash-{{ category }} flash-message">
+                                    <i class="bi bi-info-circle-fill"></i>
+                                    <span>{{ message }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

@@ -1,0 +1,200 @@
+{% extends "layouts/admin-base.html" %}
+{% block title %}Manage Questions | QuizVerse{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin-questions.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="admin-questions-page">
+    <div class="questions-header">
+        <div>
+            <span class="questions-eyebrow">
+                <i class="bi bi-patch-question"></i>
+                CONTENT MANAGEMENT
+            </span>
+            <h1>Question Management</h1>
+            <p>Create, review and organise questions across your quizzes.</p>
+        </div>
+
+        {% if selected_quiz %}
+            <a href="{{ url_for('admin.add_question', quiz_id=selected_quiz.id) }}" class="add-question-btn">
+                <i class="bi bi-plus-lg"></i>
+                Add Question
+            </a>
+        {% elif quizzes %}
+            <a href="{{ url_for('admin.questions', quiz_id=quizzes[0].id) }}" class="add-question-btn">
+                <i class="bi bi-plus-lg"></i>
+                Select a Quiz
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="questions-summary-grid">
+        <div class="question-summary-card">
+            <div class="question-summary-icon total">
+                <i class="bi bi-patch-question"></i>
+            </div>
+            <div>
+                <span>Questions Displayed</span>
+                <strong>{{ questions|length }}</strong>
+            </div>
+        </div>
+
+        <div class="question-summary-card">
+            <div class="question-summary-icon quizzes">
+                <i class="bi bi-journal-richtext"></i>
+            </div>
+            <div>
+                <span>Available Quizzes</span>
+                <strong>{{ quizzes|length }}</strong>
+            </div>
+        </div>
+
+        <div class="question-summary-card">
+            <div class="question-summary-icon points">
+                <i class="bi bi-stars"></i>
+            </div>
+            <div>
+                <span>Total Points</span>
+                <strong>{{ questions|sum(attribute='points') }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="questions-panel">
+        <div class="questions-panel-header">
+            <div>
+                <h2>All Questions</h2>
+                <p>
+                    {% if selected_quiz %}
+                        Questions in {{ selected_quiz.title }}
+                    {% else %}
+                        Questions from all quizzes
+                    {% endif %}
+                </p>
+            </div>
+
+            <form method="GET" action="{{ url_for('admin.questions') }}" class="question-filter-form">
+                <select name="quiz_id"
+                        class="question-filter-select"
+                        onchange="this.form.submit()">
+
+                    <option value="">All Quizzes</option>
+
+                    {% for item in quizzes %}
+                        <option value="{{ item.id }}"
+                            {% if selected_quiz and selected_quiz.id == item.id %}selected{% endif %}>
+                            {{ item.title }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+
+        {% if questions %}
+            <div class="question-list">
+
+                {% for question in questions %}
+                    <article class="admin-question-card">
+                        <div class="question-card-main">
+                            <div class="question-number">
+                                {{ loop.index }}
+                            </div>
+
+                            <div class="question-content">
+                                <div class="question-meta">
+                                    <span class="question-quiz-name">
+                                        {{ question.quiz.title }}
+                                    </span>
+
+                                    <span class="question-difficulty {{ question.difficulty }}">
+                                        {{ question.difficulty|title }}
+                                    </span>
+                                </div>
+
+                                <h3>{{ question.question_text }}</h3>
+
+                                <div class="question-options-preview">
+                                    <span>
+                                        <strong>A.</strong> {{ question.option_a }}
+                                    </span>
+                                    <span>
+                                        <strong>B.</strong> {{ question.option_b }}
+                                    </span>
+
+                                    {% if question.option_c %}
+                                        <span>
+                                            <strong>C.</strong> {{ question.option_c }}
+                                        </span>
+                                    {% endif %}
+
+                                    {% if question.option_d %}
+                                        <span>
+                                            <strong>D.</strong> {{ question.option_d }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="question-footer">
+                                    <span>
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        Correct answer: {{ question.correct_answer }}
+                                    </span>
+
+                                    <span>
+                                        <i class="bi bi-star-fill"></i>
+                                        {{ question.points }} point{{ '' if question.points == 1 else 's' }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question-card-actions">
+                            <a href="{{ url_for('admin.edit_question', question_id=question.id) }}" class="question-action-btn edit" title="Edit question">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+
+                            <form method="POST" action="{{ url_for('admin.delete_question', question_id=question.id) }}">
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <button type="submit" class="question-action-btn delete" title="Delete question">
+                                    <i class="bi bi-trash3"></i>
+                                </button>
+                            </form>
+                        </div>
+
+                    </article>
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+            <div class="questions-empty">
+                <div class="questions-empty-icon">
+                    <i class="bi bi-patch-question"></i>
+                </div>
+
+                <h3>No questions found</h3>
+
+                {% if selected_quiz %}
+                    <p>This quiz doesn't have any questions yet. Start adding questions to build your assessment.</p>
+                    <a href="{{ url_for('admin.add_question', quiz_id=selected_quiz.id) }}" class="add-question-btn">
+                        <i class="bi bi-plus-lg"></i>
+                        Add first Question
+                    </a>
+                {% else %}
+                    <p>Select a quiz to manage its questions, or create a quiz first.</p>
+                    <a href="{{ url_for('admin.quizzes') }}" class="add-question-btn">
+                        <i class="bi bi-journal-richtext"></i>
+                        Manage Quizzes
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

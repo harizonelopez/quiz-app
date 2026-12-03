@@ -1,0 +1,124 @@
+{% extends "layouts/admin-base.html" %}
+{% block title %}{{ page_title }} | QuizVerse{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin-categories.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="category-form-page">
+    <div class="category-form-header">
+        <div>
+            <span class="categories-eyebrow">
+                <i class="bi bi-collection-fill"></i>
+                CATEGORY MANAGEMENT
+            </span>
+
+            <h1>{{ page_title }}</h1>
+            <p>
+                {% if category %}
+                    Update the details of this learning category.
+                {% else %}
+                    Create a new subject for learners to explore.
+                {% endif %}
+            </p>
+        </div>
+
+        <a href="{{ url_for('admin.categories') }}" class="back-categories-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to Categories
+        </a>
+    </div>
+
+    <div class="category-form-layout">
+        <div class="category-form-panel">
+            <div class="form-panel-heading">
+                <div class="form-heading-icon">
+                    <i class="bi bi-folder-plus"></i>
+                </div>
+
+                <div>
+                    <h2>Category Information</h2>
+                    <p>Provide the basic details for this category.</p>
+                </div>
+            </div>
+
+            <form method="POST" novalidate>
+                {{ form.hidden_tag() }}
+
+                <div class="form-group">
+                    {{ form.name.label(class="form-label") }}
+
+                    {{ form.name(class="form-control", placeholder="e.g. Web Development") }}
+
+                    {% for error in form.name.errors %}
+                        <span class="form-error">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.description.label(class="form-label") }}
+
+                    {{ form.description(
+                        class="form-control form-textarea",
+                        placeholder="Describe what learners will study in this category...",
+                        rows="5"
+                    ) }}
+
+                    {% for error in form.description.errors %}
+                        <span class="form-error">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.icon.label(class="form-label") }}
+
+                    <div class="icon-input-wrapper">
+                        <i class="bi {{ form.icon.data or 'bi-collection' }}"></i>
+
+                        {{ form.icon(class="form-control", placeholder="bi-collection") }}
+                    </div>
+
+                    <small class="form-hint">
+                        Enter a Bootstrap Icons class, for example:
+                        bi-code-slash, bi-database, bi-globe.
+                    </small>
+
+                    {% for error in form.icon.errors %}
+                        <span class="form-error">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="category-form-actions">
+                    <a href="{{ url_for('admin.categories') }}" class="cancel-form-btn">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="save-category-btn">
+                        <i class="bi bi-check2-circle"></i>
+                        {{ 'Save Changes' if category else 'Create Category' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <aside class="category-form-preview">
+            <span class="preview-eyebrow">CATEGORY PREVIEW</span>
+
+            <div class="preview-icon">
+                <i class="bi {{ form.icon.data or 'bi-collection' }}"></i>
+            </div>
+
+            <h3>{{ form.name.data or 'Category Name' }}</h3>
+            <p>{{ form.description.data or 'Your category description will appear here.' }}</p>
+
+            <div class="preview-footer">
+                <i class="bi bi-stars"></i>
+                Learning Category
+            </div>
+        </aside>
+
+    </div>
+
+</section>
+{% endblock %}

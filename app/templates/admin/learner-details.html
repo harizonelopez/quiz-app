@@ -1,0 +1,281 @@
+{% extends "layouts/admin-base.html" %}
+{% block title %}Learner Details | QuizVerse Admin{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin-learners.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="learner-details-page">
+    <!-- Header -->
+    <div class="learner-details-header">
+        <div>
+            <a href="{{ url_for('admin.reports') if request.referrer and url_for('admin.reports') in request.referrer else url_for('admin.learners') }}"
+                     class="learner-back-link">
+                <i class="bi bi-arrow-left"></i>
+                Back to {{ 'reports' if request.referrer and url_for('admin.reports') in request.referrer else 'learners' }}
+            </a>
+
+            <h1>Learner Details</h1>
+            <p>View account information and learning activity.</p>
+        </div>
+    </div>
+
+    <!-- Profile Overview -->
+    <div class="learner-profile-panel">
+        <div class="learner-profile-main">
+            <div class="learner-profile-avatar">
+                {{ learner.username[0]|upper }}
+            </div>
+
+            <div class="learner-profile-info">
+                <h2>{{ learner.username }}</h2>
+                <p>{{ learner.email }}</p>
+
+                <div class="learner-profile-badges">
+                    {% if learner.is_active %}
+                        <span class="learner-status active">
+                            <span></span> Active Account
+                        </span>
+                    {% else %}
+                        <span class="learner-status inactive">
+                            <span></span> Inactive Account
+                        </span>
+                    {% endif %}
+
+                    <span class="learner-role-badge">
+                        <i class="bi bi-mortarboard-fill"></i>
+                        Student
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="learner-profile-id">
+            <span>LEARNER ID</span>
+            <strong>#{{ learner.id }}</strong>
+            
+            <a href="{{ url_for('admin.edit_learner', learner_id=learner.id) }}" class="learner-edit-profile-btn">
+                <i class="bi bi-pencil-square"></i>
+                Edit Learner
+            </a>
+        </div>
+    </div>
+
+    <!-- Activity Statistics -->
+    <div class="learners-stats">
+        <div class="learner-stat-card">
+            <div class="learner-stat-icon total">
+                <i class="bi bi-clipboard-check"></i>
+            </div>
+            <div>
+                <span>Total Attempts</span>
+                <h3>{{ total_attempts }}</h3>
+            </div>
+        </div>
+
+        <div class="learner-stat-card">
+            <div class="learner-stat-icon active">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div>
+                <span>Completed Attempts</span>
+                <h3>{{ completed_count }}</h3>
+            </div>
+        </div>
+
+        <div class="learner-stat-card">
+            <div class="learner-stat-icon inactive">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+            <div>
+                <span>Average Score</span>
+                <h3>{{ average_score }}%</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Information -->
+    <div class="learner-details-grid">
+        <div class="learner-information-panel">
+            <div class="learner-panel-heading">
+                <div>
+                    <h2>Account Information</h2>
+                    <p>Registration and login details</p>
+                </div>
+                <i class="bi bi-person-vcard"></i>
+            </div>
+
+            <div class="learner-information-list">
+                <div class="learner-information-item">
+                    <span>Username</span>
+                    <strong>{{ learner.username }}</strong>
+                </div>
+
+                <div class="learner-information-item">
+                    <span>Email Address</span>
+                    <strong>{{ learner.email }}</strong>
+                </div>
+
+                <div class="learner-information-item">
+                    <span>Account Role</span>
+                    <strong>{{ learner.role|title }}</strong>
+                </div>
+
+                <div class="learner-information-item">
+                    <span>Registration Date</span>
+                    <strong>
+                        {{ learner.created_at.strftime('%d %B %Y, %H:%M') if learner.created_at else '—' }}
+                    </strong>
+                </div>
+
+                <div class="learner-information-item">
+                    <span>Last Login</span>
+                    <strong>
+                        {{ learner.last_login_at.strftime('%d %B %Y, %H:%M') if learner.last_login_at else 'Never logged in' }}
+                    </strong>
+                </div>
+
+                <div class="learner-information-item">
+                    <span>Account Status</span>
+                    <strong>{{ 'Active' if learner.is_active else 'Inactive' }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Management -->
+        <div class="learner-management-panel">
+            <div class="learner-panel-heading">
+                <div>
+                    <h2>Account Management</h2>
+                    <p>Manage learner account access</p>
+                </div>
+                <i class="bi bi-shield-lock"></i>
+            </div>
+
+            <div class="learner-management-content">
+
+                {% if learner.is_active %}
+                    <div class="management-status active">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <div>
+                            <strong>Account Active</strong>
+                            <p>This learner can access QuizVerse.</p>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="management-status inactive">
+                        <i class="bi bi-pause-circle-fill"></i>
+                        <div>
+                            <strong>Account Inactive</strong>
+                            <p>This learner cannot access QuizVerse.</p>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <form method="POST" action="{{ url_for('admin.toggle_learner', learner_id=learner.id) }}">
+                    <input 
+                        type="hidden" 
+                        name="csrf_token" 
+                        value="{{ csrf_token() }}">
+
+                    {% if learner.is_active %}
+                        <button type="submit" class="learner-management-btn deactivate">
+                            <i class="bi bi-person-lock"></i>
+                            Deactivate Account
+                        </button>
+                    {% else %}
+                        <button type="submit" class="learner-management-btn activate">
+                            <i class="bi bi-person-check"></i>
+                            Activate Account
+                        </button>
+                    {% endif %}
+                </form>
+
+                <p class="learner-management-note">
+                    Changing account status preserves the learner's quiz history and achievements.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz History -->
+    <div class="learner-history-panel">
+        <div class="learner-panel-heading">
+            <div>
+                <h2>Quiz History</h2>
+                <p>All quizzes attempted by this learner</p>
+            </div>
+
+            <i class="bi bi-journal-check"></i>
+        </div>
+
+        {% if attempts %}
+            <div class="learners-table-wrapper">
+                <table class="learners-table">
+                    <thead>
+                        <tr>
+                            <th>Quiz</th>
+                            <th>Started</th>
+                            <th>Score</th>
+                            <th>Percentage</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for attempt in attempts %}
+                            <tr>
+                                <td>
+                                    <strong class="learner-quiz-title">
+                                        {{ attempt.quiz.title if attempt.quiz else 'Quiz unavailable' }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <span class="learner-date">
+                                        {{ attempt.started_at.strftime('%d %b %Y, %H:%M') if attempt.started_at else '—' }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {{ attempt.score if attempt.score is not none else '—' }}
+                                </td>
+
+                                <td>
+                                    {% if attempt.percentage is not none %}
+                                        <strong>{{ attempt.percentage }}%</strong>
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if attempt.status == 'completed' %}
+                                        <span class="attempt-status completed">Completed</span>
+                                    {% else %}
+                                        <span class="attempt-status pending">
+                                            {{ attempt.status|replace('_', ' ')|title }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+            <div class="learners-empty-state">
+                <div class="learners-empty-icon">
+                    <i class="bi bi-journal-x"></i>
+                </div>
+
+                <h3>No quiz activity yet</h3>
+                <p>This learner has not attempted any quizzes.</p>
+            </div>
+        {% endif %}
+    </div>
+
+</section>
+{% endblock %}

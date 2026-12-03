@@ -1,0 +1,183 @@
+{% extends "layouts/admin-base.html" %}
+{% block title %}Manage Quizzes | QuizVerse{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin-quizzes.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="admin-quizzes">
+    <!-- Page Header -->
+    <div class="quizzes-header">
+        <div>
+            <span class="quizzes-eyebrow">
+                <i class="bi bi-journal-richtext"></i>
+                CONTENT MANAGEMENT
+            </span>
+
+            <h1>Quiz Management</h1>
+            <p>Create, organise and manage the quizzes available on QuizVerse.</p>
+        </div>
+
+        <a href="{{ url_for('admin.add_quiz') }}" class="add-quiz-btn">
+            <i class="bi bi-plus-lg"></i>
+            Create Quiz
+        </a>
+    </div>
+
+    <!-- Summary Statistics -->
+    <div class="quiz-summary-grid">
+        <div class="quiz-summary-card">
+            <div class="quiz-summary-icon total">
+                <i class="bi bi-journal-richtext"></i>
+            </div>
+            <div>
+                <span>Total Quizzes</span>
+                <strong>{{ quizzes|length }}</strong>
+            </div>
+        </div>
+
+        <div class="quiz-summary-card">
+            <div class="quiz-summary-icon published">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div>
+                <span>Published</span>
+                <strong>{{ quizzes|selectattr('is_published')|list|length }}</strong>
+            </div>
+        </div>
+
+        <div class="quiz-summary-card">
+            <div class="quiz-summary-icon drafts">
+                <i class="bi bi-file-earmark-text"></i>
+            </div>
+            <div>
+                <span>Drafts</span>
+                <strong>{{ quizzes|rejectattr('is_published')|list|length }}</strong>
+            </div>
+        </div>
+
+        <div class="quiz-summary-card">
+            <div class="quiz-summary-icon questions">
+                <i class="bi bi-patch-question"></i>
+            </div>
+            <div>
+                <span>Total Questions</span>
+                <strong>{{ quizzes|map(attribute='questions')|map('length')|sum }}</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Quiz Listing -->
+    <div class="quizzes-panel">
+        <div class="quizzes-panel-header">
+            <div>
+                <h2>All Quizzes</h2>
+                <p>Manage your learning assessments.</p>
+            </div>
+
+            <span class="quiz-total-label">
+                {{ quizzes|length }} quizzes
+            </span>
+        </div>
+
+        {% if quizzes %}
+            <div class="quiz-table-wrapper">
+                <table class="admin-quiz-table">
+                    <thead>
+                        <tr>
+                            <th>Quiz</th>
+                            <th>Category</th>
+                            <th>Difficulty</th>
+                            <th>Questions</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for quiz in quizzes %}
+                            <tr>
+                                <td>
+                                    <div class="admin-quiz-info">
+                                        <div class="admin-quiz-icon">
+                                            <i class="bi {{ quiz.category.icon }}"></i>
+                                        </div>
+
+                                        <div>
+                                            <strong>{{ quiz.title }}</strong>
+                                            <small>{{ quiz.slug }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="quiz-category-label">
+                                        {{ quiz.category.name }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="difficulty-badge difficulty-{{ quiz.difficulty }}">
+                                        {{ quiz.difficulty|title }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="question-count">
+                                        <i class="bi bi-patch-question"></i>
+                                        {{ quiz.questions|length }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="quiz-status {{ 'published' if quiz.is_published else 'draft' }}">
+                                        <i class="bi {{ 'bi-check-circle-fill' if quiz.is_published else 'bi-pencil-fill' }}"></i>
+                                        {{ 'Published' if quiz.is_published else 'Draft' }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="quiz-actions">
+                                        <a href="{{ url_for('admin.edit_quiz', quiz_id=quiz.id) }}" class="quiz-action-btn edit" title="Edit quiz">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+
+                                        <form method="POST" action="{{ url_for('admin.toggle_quiz_publish', quiz_id=quiz.id) }}">
+                                            <input type="hidden"
+                                                   name="csrf_token"
+                                                   value="{{ csrf_token() }}">
+
+                                            <button type="submit"
+                                                    class="quiz-action-btn {{ 'unpublish' if quiz.is_published else 'publish' }}"
+                                                    title="{{ 'Unpublish quiz' if quiz.is_published else 'Publish quiz' }}">
+                                                <i class="bi {{ 'bi-eye-slash' if quiz.is_published else 'bi-globe' }}"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+            <div class="quizzes-empty">
+                <div class="empty-quiz-icon">
+                    <i class="bi bi-journal-plus"></i>
+                </div>
+
+                <h3>No quizzes created yet</h3>
+                <p>Start building your learning platform by creating your first quiz.</p>
+
+                <a href="{{ url_for('admin.add_quiz') }}" class="add-quiz-btn">
+                    <i class="bi bi-plus-lg"></i>
+                    Create First Quiz
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

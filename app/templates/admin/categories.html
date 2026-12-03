@@ -1,0 +1,125 @@
+{% extends "layouts/admin-base.html" %}
+{% block title %}Manage Categories | QuizVerse{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin-categories.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="admin-categories">
+    <div class="categories-header">
+        <div>
+            <span class="categories-eyebrow">
+                <i class="bi bi-collection-fill"></i>
+                CONTENT MANAGEMENT
+            </span>
+            <h1>Learning Categories</h1>
+            <p>Organise the subjects learners explore on QuizVerse.</p>
+        </div>
+
+        <a href="{{ url_for('admin.add_category') }}" class="add-category-btn">
+            <i class="bi bi-plus-lg"></i>
+            Add Category
+        </a>
+    </div>
+
+    <div class="category-summary">
+        <div class="summary-card">
+            <i class="bi bi-collection"></i>
+            <div>
+                <span>Total Categories</span>
+                <strong>{{ categories|length }}</strong>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <i class="bi bi-check-circle"></i>
+            <div>
+                <span>Active Categories</span>
+                <strong>{{ categories|selectattr('is_active')|list|length }}</strong>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <i class="bi bi-pause-circle"></i>
+            <div>
+                <span>Inactive Categories</span>
+                <strong>{{ categories|rejectattr('is_active')|list|length }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="categories-panel">
+        <div class="categories-panel-header">
+            <div>
+                <h2>All Categories</h2>
+                <p>Manage your platform's learning subjects.</p>
+            </div>
+            <span class="category-count">
+                {{ categories|length }} categories
+            </span>
+        </div>
+
+        {% if categories %}
+            <div class="category-grid">
+                {% for category in categories %}
+                    <article class="category-card">
+                        <div class="category-card-top">
+                            <div class="category-icon">
+                                <i class="bi {{ category.icon }}"></i>
+                            </div>
+
+                            <span class="category-status {{ 'active' if category.is_active else 'inactive' }}">
+                                {{ 'Active' if category.is_active else 'Inactive' }}
+                            </span>
+                        </div>
+
+                        <div class="category-information">
+                            <h3>{{ category.name }}</h3>
+                            <p>{{ category.description or 'No description added yet.' }}</p>
+
+                            <span class="category-slug">
+                                /{{ category.slug }}
+                            </span>
+                        </div>
+
+                        <div class="category-card-footer">
+                            <a href="{{ url_for('admin.edit_category', category_id=category.id) }}" class="category-edit-btn">
+                                <i class="bi bi-pencil-square"></i>
+                                Edit
+                            </a>
+
+                            <form method="POST" action="{{ url_for('admin.toggle_category', category_id=category.id) }}">
+                                <input 
+                                    type="hidden" 
+                                    name="csrf_token" 
+                                    value="{{ csrf_token() }}">
+
+                                <button type="submit" class="category-toggle-btn">
+                                    <i class="bi {{ 'bi-pause-circle' if category.is_active else 'bi-play-circle' }}"></i>
+                                    {{ 'Deactivate' if category.is_active else 'Activate' }}
+                                </button>
+                            </form>
+                        </div>
+
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="categories-empty">
+                <div class="empty-icon">
+                    <i class="bi bi-collection"></i>
+                </div>
+                <h3>No categories yet</h3>
+                <p>Create your first learning category to organise quizzes.</p>
+
+                <a href="{{ url_for('admin.add_category') }}" class="add-category-btn">
+                    <i class="bi bi-plus-lg"></i>
+                    Create First Category
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+</section>
+{% endblock %}

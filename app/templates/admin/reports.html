@@ -1,0 +1,395 @@
+{% extends "layouts/admin-base.html" %}
+{% block title %}Reports & Analytics | QuizVerse Admin{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin-reports.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="admin-reports-page">
+    <!-- Header -->
+    <div class="reports-header">
+        <div>
+            <span class="reports-eyebrow">
+                <i class="bi bi-bar-chart-fill"></i>
+                PLATFORM INSIGHTS
+            </span>
+            <h1>Reports & Analytics</h1>
+            <p>Understand learner engagement, quiz performance and platform progress.</p>
+        </div>
+
+        <div class="reports-header-icon">
+            <i class="bi bi-graph-up-arrow"></i>
+        </div>
+    </div>
+
+    <!-- Overview Statistics -->
+    <div class="reports-stats-grid">
+        <div class="report-stat-card">
+            <div class="report-stat-icon purple">
+                <i class="bi bi-clipboard-check-fill"></i>
+            </div>
+            <div>
+                <span>Total Attempts</span>
+                <h3>{{ total_attempts }}</h3>
+            </div>
+        </div>
+
+        <div class="report-stat-card">
+            <div class="report-stat-icon blue">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div>
+                <span>Total Learners</span>
+                <h3>{{ total_learners }}</h3>
+            </div>
+        </div>
+
+        <div class="report-stat-card">
+            <div class="report-stat-icon green">
+                <i class="bi bi-journal-check"></i>
+            </div>
+            <div>
+                <span>Published Quizzes</span>
+                <h3>{{ total_quizzes }}</h3>
+            </div>
+        </div>
+
+        <div class="report-stat-card">
+            <div class="report-stat-icon amber">
+                <i class="bi bi-trophy-fill"></i>
+            </div>
+            <div>
+                <span>Average Score</span>
+                <h3>{{ average_score }}%</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart Row 1 -->
+    <div class="reports-charts-grid">
+        <div class="report-panel chart-panel">
+            <div class="report-panel-heading">
+                <div>
+                    <h2>Pass vs Fail</h2>
+                    <p>Completed attempts by outcome</p>
+                </div>
+                <i class="bi bi-pie-chart-fill"></i>
+            </div>
+
+            <div class="chart-container chart-container-doughnut">
+                <canvas id="passFailChart"></canvas>
+            </div>
+
+            <div class="chart-summary">
+                <span><i class="chart-dot passed-dot"></i> Passed: {{ passed_count }}</span>
+                <span><i class="chart-dot failed-dot"></i> Failed: {{ failed_count }}</span>
+            </div>
+        </div>
+
+        <div class="report-panel chart-panel">
+            <div class="report-panel-heading">
+                <div>
+                    <h2>Completion Overview</h2>
+                    <p>Completed versus unfinished attempts</p>
+                </div>
+                <i class="bi bi-check2-circle"></i>
+            </div>
+
+            <div class="chart-container chart-container-doughnut">
+                <canvas id="completionChart"></canvas>
+            </div>
+
+            <div class="chart-summary">
+                <span><i class="chart-dot completed-dot"></i> Completed: {{ completed_count }}</span>
+                <span><i class="chart-dot remaining-dot"></i> Unfinished: {{ total_attempts - completed_count }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Performance Chart -->
+    <div class="report-panel chart-panel wide-chart-panel">
+        <div class="report-panel-heading">
+            <div>
+                <h2>Quiz Performance Comparison</h2>
+                <p>Average scores across quizzes</p>
+            </div>
+            <i class="bi bi-bar-chart-line-fill"></i>
+        </div>
+
+        {% if quiz_performance %}
+        <div class="chart-container chart-container-wide">
+            <canvas id="quizPerformanceChart"></canvas>
+        </div>
+        {% else %}
+        <div class="reports-empty-state">
+            <i class="bi bi-bar-chart"></i>
+            <h3>No quiz performance data yet</h3>
+            <p>Completed quiz attempts will appear here.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Category Performance Chart -->
+    <div class="report-panel chart-panel wide-chart-panel">
+        <div class="report-panel-heading">
+            <div>
+                <h2>Category Performance</h2>
+                <p>Average scores across quiz categories</p>
+            </div>
+            <i class="bi bi-grid-1x2-fill"></i>
+        </div>
+
+        {% if category_performance %}
+        <div class="chart-container chart-container-wide">
+            <canvas id="categoryPerformanceChart"></canvas>
+        </div>
+        {% else %}
+        <div class="reports-empty-state">
+            <i class="bi bi-grid"></i>
+            <h3>No category data yet</h3>
+            <p>Category performance will appear after learners complete quizzes.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Completion & Pass Overview -->
+    <div class="reports-secondary-grid">
+        <div class="report-panel completion-panel">
+            <div class="report-panel-heading">
+                <div>
+                    <h2>Completion Overview</h2>
+                    <p>Quiz attempts and completion status</p>
+                </div>
+                <i class="bi bi-check2-circle"></i>
+            </div>
+
+            <div class="completion-content">
+                <div class="completion-number">
+                    <h3>{{ completed_count }}</h3>
+                    <span>Completed Attempts</span>
+                </div>
+
+                {% set completion_rate = (completed_count / total_attempts * 100) if total_attempts else 0 %}
+
+                <div class="completion-track">
+                    <div class="completion-progress" style="width: {{ completion_rate }}%"></div>
+                </div>
+
+                <div class="completion-footer">
+                    <span>Completion rate</span>
+                    <strong>{{ completion_rate|round(1) }}%</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="report-panel pass-panel">
+            <div class="report-panel-heading">
+                <div>
+                    <h2>Pass Rate</h2>
+                    <p>Completed attempts against passing scores</p>
+                </div>
+                <i class="bi bi-award-fill"></i>
+            </div>
+
+            <div class="pass-content">
+                <div class="pass-rate-number">
+                    <h3>{{ pass_rate }}%</h3>
+                    <span>Overall Pass Rate</span>
+                </div>
+
+                <div class="pass-breakdown">
+                    <div class="pass-breakdown-item">
+                        <span class="pass-dot passed"></span>
+                        <span>Passed</span>
+                        <strong>{{ passed_count }}</strong>
+                    </div>
+
+                    <div class="pass-breakdown-item">
+                        <span class="pass-dot failed"></span>
+                        <span>Failed</span>
+                        <strong>{{ failed_count }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Performance Table -->
+    <div class="report-panel performance-panel">
+        <div class="report-panel-heading">
+            <div>
+                <h2>Quiz Performance Details</h2>
+                <p>Individual quiz performance statistics</p>
+            </div>
+            <i class="bi bi-table"></i>
+        </div>
+
+        {% if quiz_performance %}
+        <div class="report-table-wrapper">
+            <table class="reports-table">
+                <thead>
+                    <tr>
+                        <th>QUIZ</th>
+                        <th>DIFFICULTY</th>
+                        <th>ATTEMPTS</th>
+                        <th>AVERAGE SCORE</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for quiz in quiz_performance %}
+                    <tr>
+                        <td>
+                            <strong class="report-quiz-name">{{ quiz.title }}</strong>
+                        </td>
+                        <td>
+                            <span class="report-difficulty {{ quiz.difficulty|lower }}">
+                                {{ quiz.difficulty|capitalize }}
+                            </span>
+                        </td>
+                        <td>{{ quiz.attempts }}</td>
+                        <td>
+                            <div class="report-performance-score">
+                                <div class="report-score-track">
+                                    <div class="report-score-fill" style="width: {{ [quiz.average_score, 100]|min }}%"></div>
+                                </div>
+                                <strong>{{ quiz.average_score }}%</strong>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="reports-empty-state">
+            <h3>No quiz performance data yet</h3>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Individual Learner Performance -->
+    <div class="report-panel performance-panel learner-performance-panel">
+        <div class="report-panel-heading">
+            <div>
+                <h2>Learner Performance</h2>
+                <p>Track individual progress, scores and pass rates</p>
+            </div>
+            <i class="bi bi-people-fill"></i>
+        </div>
+
+        {% if learner_performance %}
+        <div class="report-table-wrapper">
+            <table class="reports-table">
+                <thead>
+                    <tr>
+                        <th>LEARNER</th>
+                        <th>ATTEMPTS</th>
+                        <th>AVERAGE SCORE</th>
+                        <th>PASS RATE</th>
+                        <th>BEST SCORE</th>
+                        <th>LOWEST SCORE</th>
+                        <th>PERFORMANCE</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for learner in learner_performance %}
+                    <tr>
+                        <td>
+                            <div class="report-learner-info">
+                                <strong>{{ learner.username }}</strong>
+                                <span>{{ learner.email }}</span>
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ learner.completed_attempts }}
+                            <span class="report-muted">
+                                / {{ learner.total_attempts }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if learner.completed_attempts %}
+                            <div class="report-performance-score">
+                                <div class="report-score-track">
+                                    <div class="report-score-fill"
+                                         style="width: {{ [learner.average_score, 100]|min }}%">
+                                    </div>
+                                </div>
+                                <strong>{{ learner.average_score }}%</strong>
+                            </div>
+                            {% else %}
+                            <span class="report-muted">N/A</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if learner.completed_attempts %}
+                                {{ learner.pass_rate }}%
+                            {% else %}
+                                <span class="report-muted">N/A</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if learner.best_score is not none %}
+                                {{ learner.best_score }}%
+                            {% else %}
+                                <span class="report-muted">N/A</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if learner.lowest_score is not none %}
+                                {{ learner.lowest_score }}%
+                            {% else %}
+                                <span class="report-muted">N/A</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="learner-performance-badge {{ learner.performance_status|lower|replace(' ', '-') }}">
+                                {{ learner.performance_status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <a href="{{ url_for('admin.learner_details', learner_id=learner.id) }}" class="report-view-learner">
+                                View <i class="bi bi-arrow-up-right"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="reports-empty-state">
+            <i class="bi bi-people"></i>
+            <h3>No learners found</h3>
+            <p>Learner performance will appear here when accounts are registered.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Chart Data -->
+<script id="reports-chart-data" type="application/json">
+    {{ {
+        "passed": passed_count,
+        "failed": failed_count,
+        "completed": completed_count,
+        "unfinished": total_attempts - completed_count,
+        "quizzes": quiz_performance,
+        "categories": category_performance
+    }|tojson }}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+
+{% endblock %}

@@ -1,0 +1,207 @@
+{% extends "layouts/admin-base.html" %}
+{% block title %}{{ page_title }} | QuizVerse{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin-questions.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="admin-question-form-page">
+    <div class="question-form-header">
+        <div>
+            <span class="questions-eyebrow">
+                <i class="bi bi-patch-question"></i>
+                QUESTION MANAGEMENT
+            </span>
+
+            <h1>{{ page_title }}</h1>
+            <p>Quiz: {{ quiz.title }}</p>
+        </div>
+
+        <a href="{{ url_for('admin.questions', quiz_id=quiz.id) }}" class="question-back-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to Questions
+        </a>
+    </div>
+
+    <form method="POST" class="question-form">
+        {{ form.hidden_tag() }}
+
+        <div class="question-form-layout">
+            <div class="question-form-main">
+                <div class="question-form-panel">
+                    <div class="question-form-panel-heading">
+                        <div class="question-form-icon">
+                            <i class="bi bi-card-text"></i>
+                        </div>
+                        <div>
+                            <h2>Question Details</h2>
+                            <p>Write a clear question for learners.</p>
+                        </div>
+                    </div>
+
+                    <div class="question-form-field">
+                        {{ form.question_text.label }}
+
+                        {{ form.question_text(
+                            class="question-input question-textarea",
+                            rows="5",
+                            placeholder="Enter your question..."
+                        ) }}
+
+                        {% for error in form.question_text.errors %}
+                            <span class="question-field-error">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="question-form-panel">
+                    <div class="question-form-panel-heading">
+                        <div class="question-form-icon options">
+                            <i class="bi bi-ui-checks"></i>
+                        </div>
+                        <div>
+                            <h2>Answer Options</h2>
+                            <p>Provide at least two answer choices. Options C and D are optional.</p>
+                        </div>
+                    </div>
+
+                    <div class="question-option-field">
+                        <label for="option_a">Option A</label>
+                        <div class="question-option-input">
+                            <span>A</span>
+                            {{ form.option_a(class="question-input", placeholder="Enter option A...") }}
+                        </div>
+                        {% for error in form.option_a.errors %}
+                            <span class="question-field-error">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="question-option-field">
+                        <label for="option_b">Option B</label>
+                        <div class="question-option-input">
+                            <span>B</span>
+                            {{ form.option_b(class="question-input", placeholder="Enter option B...") }}
+                        </div>
+                        {% for error in form.option_b.errors %}
+                            <span class="question-field-error">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="question-option-field">
+                        <label for="option_c">Option C <small>(Optional)</small></label>
+                        <div class="question-option-input">
+                            <span>C</span>
+                            {{ form.option_c(class="question-input", placeholder="Enter option C...") }}
+                        </div>
+                        {% for error in form.option_c.errors %}
+                            <span class="question-field-error">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="question-option-field">
+                        <label for="option_d">Option D <small>(Optional)</small></label>
+                        <div class="question-option-input">
+                            <span>D</span>
+                            {{ form.option_d(class="question-input", placeholder="Enter option D...") }}
+                        </div>
+                        {% for error in form.option_d.errors %}
+                            <span class="question-field-error">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="question-form-panel">
+                    <div class="question-form-panel-heading">
+                        <div class="question-form-icon explanation">
+                            <i class="bi bi-lightbulb"></i>
+                        </div>
+                        <div>
+                            <h2>Answer Explanation</h2>
+                            <p>Help learners understand why the answer is correct.</p>
+                        </div>
+                    </div>
+
+                    <div class="question-form-field">
+                        {{ form.explanation.label }}
+
+                        {{ form.explanation(class="question-input question-textarea", rows="4", placeholder="Explain the correct answer...") }}
+
+                        {% for error in form.explanation.errors %}
+                            <span class="question-field-error">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <aside class="question-form-sidebar">
+                <div class="question-form-panel">
+                    <div class="question-form-panel-heading">
+                        <div class="question-form-icon correct">
+                            <i class="bi bi-check2-circle"></i>
+                        </div>
+                        <div>
+                            <h2>Correct Answer</h2>
+                            <p>Select the right option.</p>
+                        </div>
+                    </div>
+
+                    <div class="question-form-field">
+                        {{ form.correct_answer.label }}
+
+                        {{ form.correct_answer(class="question-input") }}
+
+                        {% for error in form.correct_answer.errors %}
+                            <span class="question-field-error">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="question-form-panel">
+                    <div class="question-form-panel-heading">
+                        <div class="question-form-icon settings">
+                            <i class="bi bi-sliders"></i>
+                        </div>
+                        <div>
+                            <h2>Question Settings</h2>
+                            <p>Configure scoring and difficulty.</p>
+                        </div>
+                    </div>
+
+                    <div class="question-form-field">
+                        {{ form.points.label }}
+
+                        {{ form.points(class="question-input", min="1", max="100") }}
+
+                        {% for error in form.points.errors %}
+                            <span class="question-field-error">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="question-form-field">
+                        {{ form.difficulty.label }}
+
+                        {{ form.difficulty(class="question-input") }}
+
+                        {% for error in form.difficulty.errors %}
+                            <span class="question-field-error">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="question-form-panel question-form-actions">
+                    <h2>Save Question</h2>
+                    <p>Check your question and answer settings before saving.</p>
+
+                    {{ form.submit(class="question-save-btn", value="Update Question" if question else "Add Question") }}
+
+                    <a href="{{ url_for('admin.questions', quiz_id=quiz.id) }}" class="question-cancel-btn">
+                        Cancel
+                    </a>
+                </div>
+            </aside>
+        </div>
+    </form>
+
+</section>
+{% endblock %}

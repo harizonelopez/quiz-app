@@ -1,0 +1,319 @@
+{% extends "layouts/admin-base.html" %}
+{% block title %}Admin Dashboard | QuizVerse{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin-dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="admin-dashboard">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <div>
+            <span class="dashboard-eyebrow">
+                <i class="bi bi-grid-1x2-fill"></i>
+                ADMINISTRATION
+            </span>
+            <h1>Dashboard Overview</h1>
+            <p>Your central command centre for monitoring QuizVerse.</p>
+        </div>
+
+        <div class="admin-date">
+            <i class="bi bi-calendar3"></i>
+            <span>{{ now.strftime('%B %d, %Y') if now else 'Admin Overview' }}</span>
+        </div>
+    </div>
+
+    <!-- Learner Overview -->
+    <div class="dashboard-section-heading">
+        <div>
+            <span>USER MANAGEMENT</span>
+            <h2>Learners Overview</h2>
+        </div>
+        <a href="{{ url_for('admin.learners') }}" class="dashboard-section-link">
+            Manage learners <i class="bi bi-arrow-up-right"></i>
+        </a>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card stat-users">
+            <div class="stat-icon">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div class="stat-info">
+                <span>Total Learners</span>
+                <h2>{{ total_users }}</h2>
+                <small>Registered players</small>
+            </div>
+        </div>
+
+        <div class="stat-card stat-active">
+            <div class="stat-icon">
+                <i class="bi bi-person-check-fill"></i>
+            </div>
+            <div class="stat-info">
+                <span>Active Learners</span>
+                <h2>{{ active_users }}</h2>
+                <small>Accounts enabled</small>
+            </div>
+        </div>
+
+        <div class="stat-card stat-inactive">
+            <div class="stat-icon">
+                <i class="bi bi-person-x-fill"></i>
+            </div>
+            <div class="stat-info">
+                <span>Inactive Learners</span>
+                <h2>{{ inactive_users }}</h2>
+                <small>Accounts disabled</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Management -->
+    <div class="dashboard-section-heading">
+        <div>
+            <span>CONTENT MANAGEMENT</span>
+            <h2>Quiz Library</h2>
+        </div>
+        <a href="{{ url_for('admin.quizzes') }}" class="dashboard-section-link">
+            Manage quizzes <i class="bi bi-arrow-up-right"></i>
+        </a>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card stat-quizzes">
+            <div class="stat-icon">
+                <i class="bi bi-journal-richtext"></i>
+            </div>
+            <div class="stat-info">
+                <span>Total Quizzes</span>
+                <h2>{{ total_quizzes }}</h2>
+                <small>All created quizzes</small>
+            </div>
+        </div>
+
+        <div class="stat-card stat-published">
+            <div class="stat-icon">
+                <i class="bi bi-globe2"></i>
+            </div>
+            <div class="stat-info">
+                <span>Published Quizzes</span>
+                <h2>{{ published_quizzes }}</h2>
+                <small>Available to learners</small>
+            </div>
+        </div>
+
+        <div class="stat-card stat-drafts">
+            <div class="stat-icon">
+                <i class="bi bi-file-earmark-text-fill"></i>
+            </div>
+            <div class="stat-info">
+                <span>Draft Quizzes</span>
+                <h2>{{ draft_quizzes }}</h2>
+                <small>Not yet published</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Categories and Questions -->
+    <div class="dashboard-section-heading">
+        <div>
+            <span>LEARNING CONTENT</span>
+            <h2>Categories & Questions</h2>
+        </div>
+        <a href="{{ url_for('admin.categories') }}" class="dashboard-section-link">
+            Manage categories <i class="bi bi-arrow-up-right"></i>
+        </a>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card stat-categories">
+            <div class="stat-icon">
+                <i class="bi bi-collection-fill"></i>
+            </div>
+            <div class="stat-info">
+                <span>Total Categories</span>
+                <h2>{{ total_categories }}</h2>
+                <small>{{ active_categories }} active categories</small>
+            </div>
+        </div>
+
+        <div class="stat-card stat-questions">
+            <div class="stat-icon">
+                <i class="bi bi-patch-question-fill"></i>
+            </div>
+            <div class="stat-info">
+                <span>Total Questions</span>
+                <h2>{{ total_questions }}</h2>
+                <small>Across all quizzes</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Activity -->
+    <div class="dashboard-section-heading">
+        <div>
+            <span>LEARNER ENGAGEMENT</span>
+            <h2>Quiz Activity</h2>
+        </div>
+        <a href="{{ url_for('admin.quiz_trials') }}" class="dashboard-section-link">
+            View all attempts <i class="bi bi-arrow-up-right"></i>
+        </a>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card stat-attempts">
+            <div class="stat-icon">
+                <i class="bi bi-activity"></i>
+            </div>
+            <div class="stat-info">
+                <span>Total Attempts</span>
+                <h2>{{ total_attempts }}</h2>
+                <small>All learner attempts</small>
+            </div>
+        </div>
+
+        <div class="stat-card stat-completed">
+            <div class="stat-icon">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <div class="stat-info">
+                <span>Completed</span>
+                <h2>{{ completed_attempts }}</h2>
+                <small>Finished attempts</small>
+            </div>
+        </div>
+
+        <div class="stat-card stat-progress">
+            <div class="stat-icon">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+            <div class="stat-info">
+                <span>In Progress</span>
+                <h2>{{ in_progress_attempts }}</h2>
+                <small>Ongoing attempts</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Overview -->
+    <div class="dashboard-section-heading">
+        <div>
+            <span>PERFORMANCE INSIGHTS</span>
+            <h2>Learner Performance</h2>
+        </div>
+        <a href="{{ url_for('admin.reports') }}" class="dashboard-section-link">
+            View full reports <i class="bi bi-arrow-up-right"></i>
+        </a>
+    </div>
+
+    <div class="performance-overview-grid">
+        <div class="performance-summary-card">
+            <div class="performance-summary-icon">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+            <div>
+                <span>Average Score</span>
+                <h2>{{ average_score }}%</h2>
+                <small>Across completed attempts</small>
+            </div>
+        </div>
+
+        <div class="performance-summary-card">
+            <div class="performance-summary-icon">
+                <i class="bi bi-trophy-fill"></i>
+            </div>
+            <div>
+                <span>Overall Pass Rate</span>
+                <h2>{{ pass_rate }}%</h2>
+                <small>{{ passed_attempts }} passed attempts</small>
+            </div>
+        </div>
+
+        <div class="performance-summary-card">
+            <div class="performance-summary-icon">
+                <i class="bi bi-exclamation-circle-fill"></i>
+            </div>
+            <div>
+                <span>Failed Attempts</span>
+                <h2>{{ failed_attempts }}</h2>
+                <small>Attempts below passing score</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="dashboard-panel">
+        <div class="panel-header">
+            <div>
+                <span class="panel-eyebrow">PLATFORM ACTIVITY</span>
+                <h2>Recent Quiz Attempts</h2>
+            </div>
+
+            <a href="{{ url_for('admin.quiz_trials') }}" class="panel-link">
+                View all
+                <i class="bi bi-arrow-up-right"></i>
+            </a>
+        </div>
+
+        {% if recent_attempts %}
+        <div class="activity-table-wrapper">
+            <table class="activity-table">
+                <thead>
+                    <tr>
+                        <th>Learner</th>
+                        <th>Quiz</th>
+                        <th>Status</th>
+                        <th>Score</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for attempt in recent_attempts %}
+                    <tr>
+                        <td>
+                            <div class="learner-cell">
+                                <div class="learner-avatar">
+                                    {{ attempt.user.username[0]|upper }}
+                                </div>
+                                <span>{{ attempt.user.username }}</span>
+                            </div>
+                        </td>
+
+                        <td>{{ attempt.quiz.title }}</td>
+
+                        <td>
+                            <span class="status-badge status-{{ attempt.status }}">
+                                {{ attempt.status|replace('_', ' ')|title }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if attempt.status == 'completed' %}
+                                {{ "%.1f"|format(attempt.percentage) }}%
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ attempt.started_at.strftime('%b %d, %Y') if attempt.started_at else '—' }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-activity">
+            <i class="bi bi-inbox"></i>
+            <h3>No activity yet</h3>
+            <p>Quiz attempts will appear here as learners use the platform.</p>
+        </div>
+        {% endif %}
+    </div>
+
+</section>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends "layouts/admin-base.html" %}
+{% block title %}Edit Learner | QuizVerse Admin{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin-learners.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="learner-edit-page">
+    <div class="learner-details-header">
+        <div>
+            <a href="{{ url_for('admin.learner_details', learner_id=learner.id) }}" class="learner-back-link">
+                <i class="bi bi-arrow-left"></i>
+                Back to learner details
+            </a>
+
+            <h1>Edit Learner</h1>
+            <p>Manage profile information and account security.</p>
+        </div>
+    </div>
+
+    <div class="learner-edit-layout">
+        <div class="learner-edit-panel">
+            <form method="POST" action="{{ url_for('admin.edit_learner', learner_id=learner.id) }}" class="learner-edit-form">
+                {{ form.hidden_tag() }}
+
+                <!-- PERSONAL DETAILS -->
+                <div class="learner-panel-heading">
+                    <div>
+                        <h2>Personal Account Details</h2>
+                        <p>Update the learner's basic information.</p>
+                    </div>
+                    <i class="bi bi-person-gear"></i>
+                </div>
+
+                <div class="learner-edit-field">
+                    {{ form.username.label }}
+
+                    <div class="learner-edit-input">
+                        <i class="bi bi-person"></i>
+                        {{ form.username(placeholder="Enter learner name", autocomplete="username") }}
+                    </div>
+
+                    {% for error in form.username.errors %}
+                        <span class="learner-field-error">
+                            <i class="bi bi-exclamation-circle"></i>
+                            {{ error }}
+                        </span>
+                    {% endfor %}
+                </div>
+
+                <div class="learner-edit-field">
+                    {{ form.email.label }}
+
+                    <div class="learner-edit-input">
+                        <i class="bi bi-envelope"></i>
+                        {{ form.email(placeholder="Enter email address", autocomplete="email") }}
+                    </div>
+
+                    {% for error in form.email.errors %}
+                        <span class="learner-field-error">
+                            <i class="bi bi-exclamation-circle"></i>
+                            {{ error }}
+                        </span>
+                    {% endfor %}
+                </div>
+
+                <div class="learner-edit-divider"></div>
+
+                <!-- PASSWORD RESET -->
+                <div class="learner-panel-heading">
+                    <div>
+                        <h2>Reset Password</h2>
+                        <p>Leave these fields empty to keep the current password.</p>
+                    </div>
+                    <i class="bi bi-shield-lock"></i>
+                </div>
+
+                <div class="learner-edit-field">
+                    {{ form.new_password.label }}
+
+                    <div class="learner-edit-input">
+                        <i class="bi bi-lock"></i>
+                        {{ form.new_password(placeholder="Enter new password", autocomplete="new-password") }}
+                    </div>
+
+                    {% for error in form.new_password.errors %}
+                        <span class="learner-field-error">
+                            <i class="bi bi-exclamation-circle"></i>
+                            {{ error }}
+                        </span>
+                    {% endfor %}
+                </div>
+
+                <div class="learner-edit-field">
+                    {{ form.confirm_password.label }}
+
+                    <div class="learner-edit-input">
+                        <i class="bi bi-lock-fill"></i>
+                        {{ form.confirm_password(placeholder="Confirm new password", autocomplete="new-password") }}
+                    </div>
+
+                    {% for error in form.confirm_password.errors %}
+                        <span class="learner-field-error">
+                            <i class="bi bi-exclamation-circle"></i>
+                            {{ error }}
+                        </span>
+                    {% endfor %}
+                </div>
+
+                <div class="learner-edit-actions">
+                    <a href="{{ url_for('admin.learner_details', learner_id=learner.id) }}" class="learner-edit-cancel">
+                        Cancel
+                    </a>
+
+                    {{ form.submit(class="learner-edit-submit") }}
+                </div>
+            </form>
+        </div>
+
+        <!-- INFORMATION PANEL -->
+        <aside class="learner-edit-info">
+            <div class="learner-edit-info-icon">
+                <i class="bi bi-shield-check"></i>
+            </div>
+
+            <h3>Account Safety</h3>
+            <p>Updating account details will not affect the learner's existing learning history.</p>
+
+            <div class="learner-edit-info-item">
+                <i class="bi bi-check-circle-fill"></i>
+                Quiz attempts are preserved.
+            </div>
+
+            <div class="learner-edit-info-item">
+                <i class="bi bi-check-circle-fill"></i>
+                Scores and achievements remain intact.
+            </div>
+
+            <div class="learner-edit-info-item">
+                <i class="bi bi-check-circle-fill"></i>
+                Passwords are securely hashed.
+            </div>
+
+            <div class="learner-edit-info-item">
+                <i class="bi bi-info-circle-fill"></i>
+                Password changes only when a new password is entered.
+            </div>
+        </aside>
+    </div>
+
+</section>
+{% endblock %}
