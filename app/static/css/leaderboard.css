@@ -1,0 +1,565 @@
+/* =========================================
+   QUIZVERSE LEADERBOARD
+========================================= */
+.leaderboard-page {
+    --leader-teal: #35d2b3;
+    --leader-violet: #8878f5;
+    --leader-amber: #f4bd62;
+    --leader-muted: #a9b8d2;
+    --leader-surface: rgba(22, 37, 70, 0.88);
+
+    width: min(1250px, calc(100% - 40px));
+    margin: 45px auto 85px;
+    color: #edf3ff;
+}
+
+/* =========================================
+   HERO SECTION
+========================================= */
+.leaderboard-hero {
+    min-height: 330px;
+    padding: 55px 65px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 35px;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 28px;
+    border: 1px solid rgba(160, 184, 255, 0.19);
+
+    background:
+        linear-gradient(
+            105deg,
+            rgba(12, 26, 56, 0.97) 5%,
+            rgba(24, 43, 86, 0.90) 48%,
+            rgba(39, 44, 105, 0.62) 100%
+        ),
+        url("https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1800&q=85")
+        center 42% / cover no-repeat;
+
+    box-shadow: 0 22px 55px rgba(5, 14, 38, 0.24);
+}
+
+.leaderboard-hero::before {
+    content: "";
+    position: absolute;
+    width: 350px;
+    height: 350px;
+    right: 15%;
+    top: -190px;
+    border-radius: 50%;
+    background: rgba(125, 108, 255, 0.25);
+    filter: blur(75px);
+    z-index: -1;
+}
+
+.leaderboard-hero-content {
+    max-width: 660px;
+    position: relative;
+    z-index: 2;
+}
+
+.leaderboard-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #8eead9;
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 18px;
+}
+
+.leaderboard-eyebrow i {
+    color: var(--leader-amber);
+    font-size: 1rem;
+}
+
+.leaderboard-hero h1 {
+    color: #ffffff;
+    font-size: clamp(2.3rem, 5vw, 3.8rem);
+    line-height: 1.12;
+    font-weight: 850;
+    letter-spacing: -2px;
+    margin: 0 0 18px;
+}
+
+.leaderboard-hero h1 span {
+    background: linear-gradient(
+        100deg,
+        #43ddc2,
+        #9b8bff,
+        #f4bd62
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.leaderboard-hero p {
+    max-width: 510px;
+    color: #c4d1e8;
+    font-size: 1rem;
+    line-height: 1.8;
+    margin-bottom: 27px;
+}
+
+.leaderboard-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 13px 21px;
+    border-radius: 12px;
+    color: #092b36;
+    background: linear-gradient(120deg, #43ddc2, #82e8d6);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 800;
+    transition: 0.25s ease;
+    box-shadow: 0 9px 25px rgba(53, 210, 179, 0.18);
+}
+
+.leaderboard-cta:hover {
+    color: #092b36;
+    transform: translateY(-3px);
+    box-shadow: 0 13px 30px rgba(53, 210, 179, 0.27);
+}
+
+.leaderboard-cta i {
+    transition: transform 0.25s ease;
+}
+
+.leaderboard-cta:hover i {
+    transform: translateX(4px);
+}
+
+.leaderboard-hero-icon {
+    width: 190px;
+    height: 190px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 45px;
+    transform: rotate(8deg);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.16),
+        rgba(255, 255, 255, 0.04)
+    );
+    backdrop-filter: blur(15px);
+    box-shadow: 0 20px 50px rgba(5, 12, 40, 0.25);
+}
+
+.leaderboard-hero-icon i {
+    color: var(--leader-amber);
+    font-size: 6.5rem;
+    filter: drop-shadow(0 10px 18px rgba(244, 189, 98, 0.2));
+}
+
+/* =========================================
+   PERSONAL RANKING CARD
+========================================= */
+.my-ranking-card {
+    display: grid;
+    grid-template-columns: auto 1.5fr 1fr 1fr;
+    align-items: center;
+    gap: 24px;
+    margin-top: 28px;
+    padding: 25px 30px;
+    border-radius: 20px;
+    border: 1px solid rgba(72, 212, 190, 0.25);
+    background: linear-gradient(
+        115deg,
+        rgba(24, 76, 91, 0.72),
+        rgba(35, 49, 92, 0.88)
+    );
+    box-shadow: 0 14px 35px rgba(5, 14, 38, 0.18);
+}
+
+.my-ranking-icon {
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    border-radius: 17px;
+    background: rgba(53, 210, 179, 0.15);
+    color: var(--leader-teal);
+    font-size: 1.7rem;
+}
+
+.my-ranking-info,
+.my-ranking-score,
+.my-ranking-attempts {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.my-ranking-info span,
+.my-ranking-score span,
+.my-ranking-attempts span {
+    color: var(--leader-muted);
+    font-size: 0.79rem;
+    font-weight: 600;
+}
+
+.my-ranking-info strong {
+    color: var(--leader-teal);
+    font-size: 1.9rem;
+    font-weight: 850;
+}
+
+.my-ranking-score strong,
+.my-ranking-attempts strong {
+    color: #f1f5ff;
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+/* =========================================
+   SECTION HEADING
+========================================= */
+.leaderboard-section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin: 55px 0 23px;
+}
+
+.leaderboard-section-heading > div:first-child > span {
+    color: var(--leader-teal);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.leaderboard-section-heading h2 {
+    color: #f1f5ff;
+    font-size: 1.9rem;
+    font-weight: 850;
+    margin: 8px 0;
+}
+
+.leaderboard-section-heading p {
+    color: var(--leader-muted);
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+.leaderboard-player-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 15px;
+    border: 1px solid rgba(150, 175, 225, 0.17);
+    border-radius: 12px;
+    color: #d4dff2;
+    background: rgba(32, 49, 83, 0.75);
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.leaderboard-player-count i {
+    color: var(--leader-teal);
+}
+
+/* =========================================
+   LEADERBOARD TABLE
+========================================= */
+.leaderboard-table-wrapper {
+    overflow-x: auto;
+    border-radius: 21px;
+    border: 1px solid rgba(150, 175, 225, 0.17);
+    background: var(--leader-surface);
+    box-shadow: 0 18px 45px rgba(5, 14, 38, 0.20);
+    backdrop-filter: blur(16px);
+}
+
+.leaderboard-table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+}
+
+.leaderboard-table thead {
+    background: rgba(52, 71, 113, 0.45);
+}
+
+.leaderboard-table th {
+    padding: 19px 22px;
+    color: #aebedb;
+    font-size: 0.73rem;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.leaderboard-table td {
+    padding: 19px 22px;
+    border-top: 1px solid rgba(150, 175, 225, 0.10);
+    color: #d6e0f1;
+    font-size: 0.88rem;
+    vertical-align: middle;
+}
+
+.leaderboard-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.leaderboard-table tbody tr:hover {
+    background: rgba(91, 111, 167, 0.13);
+}
+
+.rank-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 35px;
+    min-height: 35px;
+    border-radius: 11px;
+    background: rgba(140, 158, 204, 0.10);
+    color: #c0cde4;
+    font-weight: 800;
+    font-size: 0.84rem;
+}
+
+.rank-1 {
+    color: #ffd16f;
+    background: rgba(244, 189, 98, 0.15);
+    font-size: 1.15rem;
+}
+
+.rank-2 {
+    color: #cbd9ee;
+    background: rgba(190, 210, 237, 0.13);
+    font-size: 1.15rem;
+}
+
+.rank-3 {
+    color: #e5a77d;
+    background: rgba(229, 167, 125, 0.14);
+    font-size: 1.15rem;
+}
+
+/* =========================================
+   PLAYER DETAILS
+========================================= */
+.leaderboard-player {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.player-avatar {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 13px;
+    color: #ffffff;
+    background: linear-gradient(
+        135deg,
+        #426baf,
+        #7668d9
+    );
+    font-size: 1rem;
+    font-weight: 850;
+    text-transform: uppercase;
+}
+
+.leaderboard-player strong {
+    color: #edf3ff;
+    font-size: 0.9rem;
+    font-weight: 750;
+}
+
+.you-label {
+    display: inline-block;
+    margin-left: 7px;
+    padding: 4px 7px;
+    border-radius: 6px;
+    background: rgba(53, 210, 179, 0.14);
+    color: #75e5ce;
+    font-size: 0.59rem;
+    font-weight: 850;
+    letter-spacing: 0.7px;
+}
+
+.average-score {
+    color: var(--leader-teal);
+    font-size: 0.96rem;
+    font-weight: 850;
+}
+
+.attempt-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 35px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(136, 120, 245, 0.14);
+    color: #c1b8ff;
+    font-weight: 800;
+}
+
+.current-player-row {
+    background: rgba(53, 210, 179, 0.09);
+}
+
+.current-player-row td {
+    border-top-color: rgba(53, 210, 179, 0.17);
+}
+
+/* =========================================
+   EMPTY STATE
+========================================= */
+.leaderboard-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 75px 25px;
+    border: 1px solid rgba(150, 175, 225, 0.17);
+    border-radius: 22px;
+    background: linear-gradient(
+        145deg,
+        rgba(32, 50, 88, 0.88),
+        rgba(32, 43, 79, 0.88)
+    );
+    text-align: center;
+}
+
+.leaderboard-empty > i {
+    margin-bottom: 20px;
+    color: var(--leader-amber);
+    font-size: 4rem;
+}
+
+.leaderboard-empty h3 {
+    color: #f1f5ff;
+    font-size: 1.45rem;
+    font-weight: 850;
+}
+
+.leaderboard-empty p {
+    max-width: 450px;
+    margin-bottom: 25px;
+    color: var(--leader-muted);
+    line-height: 1.7;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+@media (max-width: 900px) {
+    .leaderboard-hero {
+        padding: 45px;
+    }
+
+    .leaderboard-hero-icon {
+        width: 145px;
+        height: 145px;
+    }
+
+    .leaderboard-hero-icon i {
+        font-size: 5rem;
+    }
+
+    .my-ranking-card {
+        grid-template-columns: auto 1fr 1fr;
+    }
+
+    .my-ranking-attempts {
+        grid-column: 2 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .leaderboard-page {
+        width: calc(100% - 26px);
+        margin: 25px auto 55px;
+    }
+
+    .leaderboard-hero {
+        min-height: 350px;
+        padding: 32px 25px;
+        border-radius: 21px;
+    }
+
+    .leaderboard-hero h1 {
+        font-size: 2.35rem;
+        letter-spacing: -1.3px;
+    }
+
+    .leaderboard-hero p {
+        font-size: 0.9rem;
+    }
+
+    .leaderboard-hero-icon {
+        position: absolute;
+        width: 95px;
+        height: 95px;
+        right: 20px;
+        bottom: 22px;
+        opacity: 0.5;
+    }
+
+    .leaderboard-hero-icon i {
+        font-size: 3.5rem;
+    }
+
+    .my-ranking-card {
+        grid-template-columns: auto 1fr;
+        gap: 17px;
+        padding: 21px;
+    }
+
+    .my-ranking-info strong {
+        font-size: 1.55rem;
+    }
+
+    .my-ranking-score,
+    .my-ranking-attempts {
+        grid-column: 2;
+    }
+
+    .leaderboard-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        margin-top: 40px;
+    }
+
+    .leaderboard-section-heading h2 {
+        font-size: 1.6rem;
+    }
+
+    .leaderboard-table th,
+    .leaderboard-table td {
+        padding: 15px;
+    }
+
+    .leaderboard-empty {
+        padding: 55px 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .leaderboard-page *,
+    .leaderboard-page *::before,
+    .leaderboard-page *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+

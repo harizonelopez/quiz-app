@@ -1,0 +1,144 @@
+{% extends "layouts/base.html" %}
+{% block title %}Leaderboard | QuizVerse{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/leaderboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="leaderboard-page">
+    <div class="leaderboard-hero">
+        <div class="leaderboard-hero-content">
+            <span class="leaderboard-eyebrow">
+                <i class="bi bi-trophy-fill"></i>
+                QUIZVERSE COMMUNITY
+            </span>
+
+            <h1>Learn. Compete. <span>Lead.</span></h1>
+            <p>Celebrate your progress, challenge other learners and climb the QuizVerse leaderboard.</p>
+
+            <a href="{{ url_for('quiz.browse') }}" class="leaderboard-cta">
+                Explore quizzes
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="leaderboard-hero-icon">
+            <i class="bi bi-trophy-fill"></i>
+        </div>
+    </div>
+
+    {% if current_player %}
+    <div class="my-ranking-card">
+        <div class="my-ranking-icon">
+            <i class="bi bi-person-check-fill"></i>
+        </div>
+
+        <div class="my-ranking-info">
+            <span>Your current position</span>
+            <strong>#{{ current_player.position }}</strong>
+        </div>
+
+        <div class="my-ranking-score">
+            <span>Average score</span>
+            <strong>{{ current_player.average_score }}%</strong>
+        </div>
+
+        <div class="my-ranking-attempts">
+            <span>Quizzes completed</span>
+            <strong>{{ current_player.total_attempts }}</strong>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="leaderboard-section-heading">
+        <div>
+            <span>THE COMMUNITY</span>
+            <h2>Top performers</h2>
+            <p>Rankings based on average quiz performance.</p>
+        </div>
+
+        <div class="leaderboard-player-count">
+            <i class="bi bi-people-fill"></i>
+            {{ rankings|length }} players
+        </div>
+    </div>
+
+    {% if rankings %}
+    <div class="leaderboard-table-wrapper">
+        <table class="leaderboard-table">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Learner</th>
+                    <th>Average score</th>
+                    <th>Best score</th>
+                    <th>Quizzes completed</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in rankings %}
+                <tr class="{% if current_user.is_authenticated and item.player.id == current_user.id %}current-player-row{% endif %}">
+                    <td>
+                        <span class="rank-number rank-{{ item.position }}">
+                            {% if item.position == 1 %}
+                                <i class="bi bi-trophy-fill"></i>
+                            {% elif item.position == 2 %}
+                                <i class="bi bi-award-fill"></i>
+                            {% elif item.position == 3 %}
+                                <i class="bi bi-award"></i>
+                            {% else %}
+                                #{{ item.position }}
+                            {% endif %}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="leaderboard-player">
+                            <div class="player-avatar">
+                                {{ item.player.username[0]|upper }}
+                            </div>
+
+                            <div>
+                                <strong>{{ item.player.username }}</strong>
+                                {% if current_user.is_authenticated and item.player.id == current_user.id %}
+                                    <span class="you-label">YOU</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>
+                        <strong class="average-score">
+                            {{ item.average_score }}%
+                        </strong>
+                    </td>
+
+                    <td>{{ item.best_score }}%</td>
+
+                    <td>
+                        <span class="attempt-count">
+                            {{ item.total_attempts }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+    <div class="leaderboard-empty">
+        <i class="bi bi-trophy"></i>
+        <h3>No rankings yet</h3>
+        <p>Complete a quiz to become one of the first players on the leaderboard.</p>
+        <a href="{{ url_for('quiz.browse') }}" class="leaderboard-cta">
+            <i>Kick start your learning</i>
+            <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+    {% endif %}
+
+</section>
+{% endblock %}
