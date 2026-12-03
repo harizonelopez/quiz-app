@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | QuizVerse</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+
+<body class="auth-page">
+    <div class="auth-container">
+        <!-- Photography panel -->
+        <section class="auth-visual login-visual">
+            <a href="{{ url_for('main.index') }}" class="auth-brand">
+                <span class="auth-brand-icon">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </span>
+                Quiz<span>Verse</span>
+            </a>
+
+            <div class="auth-visual-content">
+                <span class="auth-tag">
+                    <i class="bi bi-stars"></i>
+                    LEARN WITHOUT LIMITS
+                </span>
+
+                <h1>Your next big achievement starts here.</h1>
+                <p>
+                    Challenge your knowledge, discover new subjects,
+                    and turn every learning session into progress.
+                </p>
+
+                <div class="auth-benefits">
+                    <div>
+                        <i class="bi bi-check-circle-fill"></i>
+                        Interactive learning experiences
+                    </div>
+                    <div>
+                        <i class="bi bi-check-circle-fill"></i>
+                        Track your learning journey
+                    </div>
+                    <div>
+                        <i class="bi bi-check-circle-fill"></i>
+                        Unlock achievements as you grow
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-visual-footer">
+                <span>LEARN. PLAY. GROW.</span>
+                <span>© 2026 QuizVerse</span>
+            </div>
+        </section>
+
+        <!-- Login form panel -->
+        <section class="auth-form-section">
+            <div class="auth-form-wrapper">
+                <div class="auth-mobile-brand">
+                    <i class="bi bi-mortarboard-fill"></i>
+                    QuizVerse
+                </div>
+
+                <div class="auth-heading">
+                    <span class="auth-form-eyebrow">WELCOME BACK</span>
+                    <h2>Sign in to your account</h2>
+                    <p>Continue where your learning journey left off.</p>
+                </div>
+
+                <!-- Flash messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="auth-alert alert-{{ category }}">
+                                <i class="bi bi-info-circle-fill"></i>
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST" action="{{ url_for('auth.login') }}" class="auth-form">
+                    {{ form.hidden_tag() }}
+                    <input
+                        type="hidden"
+                        name="next"
+                        value="{{ request.args.get('next', '') }}">
+
+                    <div class="auth-field">
+                        {{ form.email.label(class="form-label") }}
+
+                        <div class="auth-input-group">
+                            <i class="bi bi-envelope"></i>
+                            {{ form.email(
+                                class="form-control",
+                                placeholder="Enter your email address",
+                                autocomplete="email"
+                            ) }}
+                        </div>
+
+                        {% for error in form.email.errors %}
+                            <small class="field-error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+
+                    <div class="auth-field">
+                        <div class="password-label-row">
+                            {{ form.password.label(class="form-label") }}
+                        </div>
+
+                        <div class="auth-input-group">
+                            <i class="bi bi-lock"></i>
+
+                            {{ form.password(
+                                class="form-control",
+                                placeholder="Enter your password",
+                                autocomplete="current-password",
+                                id="loginPassword"
+                            ) }}
+
+                            <button type="button" class="password-toggle" data-target="loginPassword" aria-label="Show password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+
+                        {% for error in form.password.errors %}
+                            <small class="field-error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+
+                    <div class="auth-options">
+                        <label class="remember-option">
+                            {{ form.remember() }}
+                            <span>Remember me</span>
+                        </label>
+
+                        <a href="{{ url_for('auth.forgot_password') }}" class="auth-muted-link">
+                            Forgot password?
+                        </a>
+                    </div>
+
+                    <button type="submit" class="auth-submit">
+                        Sign In
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+                </form>
+
+                <div class="auth-divider">
+                    <span>NEW TO QUIZVERSE?</span>
+                </div>
+
+                <a href="{{ url_for('auth.register', next=request.args.get('next', '')) }}" class="auth-secondary-button">
+                    Create an account
+                    <i class="bi bi-person-plus"></i>
+                </a>
+
+                <p class="auth-legal">
+                    By signing in, you agree to use QuizVerse responsibly
+                    and respect the learning community.
+                </p>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+</body>
+</html>
