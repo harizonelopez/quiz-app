@@ -40,7 +40,7 @@ def suggest_email_domain(email):
 
     return None
 
-
+ 
 class RegistrationForm(FlaskForm):
     username = StringField(
         "Username",
