@@ -1,0 +1,455 @@
+/* =========================================================
+   QUIZVERSE - GLOBAL DESIGN SYSTEM
+   ========================================================= */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+/* =========================================================
+   1. DESIGN TOKENS
+   ========================================================= */
+:root {
+    --color-primary: #6558d3;
+    --color-primary-light: #897cf0;
+    --color-primary-dark: #4940a5;
+
+    --color-secondary: #16a6a1;
+    --color-accent: #f0b85b;
+
+    --color-background: #142e49;
+    --color-surface: #1d4161;
+    --color-surface-light: #285477;
+    --color-surface-glass: rgba(25, 57, 84, 0.82);
+
+    --color-text: #f3f7ff;
+    --color-text-muted: #b6c9dc;
+
+    --color-success: #42c99a;
+    --color-danger: #ff7585;
+    --color-warning: #f0b85b;
+
+    --border-color: rgba(211, 232, 255, 0.13);
+
+    --shadow-soft: 0 12px 35px rgba(5, 24, 44, 0.2);
+    --shadow-hover: 0 18px 45px rgba(5, 24, 44, 0.3);
+
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --radius-xl: 30px;
+
+    --transition: all 0.25s ease;
+}
+
+/* =========================================================
+   2. GLOBAL RESET
+   ========================================================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--color-text);
+
+    background-color: var(--color-background);
+
+    background-image:
+        linear-gradient(
+            135deg,
+            rgba(15, 39, 63, 0.94),
+            rgba(24, 61, 88, 0.91),
+            rgba(58, 49, 112, 0.78)
+        ),
+        url("https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=2000&q=85");
+
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+p {
+    color: var(--color-text-muted);
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* =========================================================
+   3. APPLICATION SHELL
+   ========================================================= */
+.app-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-main {
+    flex: 1;
+    width: 100%;
+}
+
+/* =========================================================
+   4. NAVIGATION
+   ========================================================= */
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    background: rgba(17, 43, 68, 0.88);
+    border-bottom: 1px solid var(--border-color);
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+.app-header .navbar {
+    min-height: 76px;
+    padding: 12px 3%;
+}
+
+.navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: -0.7px;
+
+    color: var(--color-text);
+}
+
+.navbar-brand:hover {
+    color: var(--color-text);
+}
+
+.brand-icon {
+    width: 42px;
+    height: 42px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 13px;
+
+    color: white;
+    font-size: 1.3rem;
+
+    background: linear-gradient(
+        135deg,
+        var(--color-primary-light),
+        var(--color-secondary)
+    );
+
+    box-shadow: 0 6px 18px rgba(101, 88, 211, 0.3);
+}
+
+.brand-highlight {
+    color: #a99fff;
+}
+
+.navbar-nav {
+    gap: 8px;
+}
+
+.navbar-nav .nav-link {
+    padding: 9px 15px !important;
+
+    color: var(--color-text-muted);
+    font-weight: 600;
+    font-size: 0.94rem;
+
+    border-radius: var(--radius-sm);
+    transition: var(--transition);
+}
+
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link.active {
+    color: white;
+    background: rgba(255, 255, 255, 0.09);
+}
+
+.user-greeting {
+    color: #dcecff !important;
+}
+
+.navbar-toggler {
+    border: 1px solid var(--border-color);
+    color: white;
+    font-size: 1.5rem;
+    box-shadow: none !important;
+}
+
+.navbar-toggler:focus {
+    box-shadow: 0 0 0 3px rgba(137, 124, 240, 0.2) !important;
+}
+
+/* =========================================================
+   5. BUTTONS
+   ========================================================= */
+.btn {
+    border-radius: 11px;
+    padding: 10px 19px;
+    font-weight: 700;
+    transition: var(--transition);
+}
+
+.btn-primary {
+    color: white;
+    border: none;
+
+    background: linear-gradient(
+        135deg,
+        var(--color-primary-light),
+        var(--color-primary)
+    );
+
+    box-shadow: 0 6px 18px rgba(101, 88, 211, 0.25);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    color: white;
+    background: linear-gradient(
+        135deg,
+        #9a8fff,
+        var(--color-primary-dark)
+    );
+
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-soft);
+}
+
+.btn-outline-light {
+    border-color: rgba(255, 255, 255, 0.35);
+    color: white;
+}
+
+.btn-outline-light:hover {
+    color: white;
+    background: rgba(255, 255, 255, 0.12);
+    border-color: white;
+    transform: translateY(-2px);
+}
+
+/* =========================================================
+   6. REUSABLE SURFACES
+   ========================================================= */
+.surface {
+    background: var(--color-surface-glass);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+
+    box-shadow: var(--shadow-soft);
+
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+.surface-card {
+    padding: 25px;
+    transition: var(--transition);
+}
+
+.surface-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+}
+
+/* =========================================================
+   7. FLASH MESSAGES
+   ========================================================= */
+.flash-container {
+    position: relative;
+    z-index: 10;
+    padding-top: 18px;
+}
+
+.flash-message {
+    width: fit-content;
+    max-width: min(600px, 95%);
+    margin: 0 auto 12px;
+
+    padding: 13px 22px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+
+    text-align: center;
+    font-weight: 600;
+
+    box-shadow: var(--shadow-soft);
+}
+
+.alert-success {
+    color: #d8ffef;
+    background: rgba(30, 151, 111, 0.22);
+    border-color: rgba(66, 201, 154, 0.35);
+}
+
+.alert-danger {
+    color: #ffe0e5;
+    background: rgba(192, 58, 78, 0.24);
+    border-color: rgba(255, 117, 133, 0.35);
+}
+
+.alert-warning {
+    color: #fff0d1;
+    background: rgba(181, 126, 39, 0.23);
+    border-color: rgba(240, 184, 91, 0.35);
+}
+
+.alert-info {
+    color: #d9f5ff;
+    background: rgba(40, 137, 177, 0.22);
+    border-color: rgba(90, 191, 226, 0.35);
+}
+
+/* =========================================================
+   8. FOOTER
+   ========================================================= */
+.app-footer {
+    margin-top: 70px;
+    padding: 24px 15px;
+
+    background: rgba(12, 35, 57, 0.78);
+    border-top: 1px solid var(--border-color);
+
+    text-align: center;
+}
+
+.app-footer p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--color-text-muted);
+}
+
+/* =========================================================
+   9. UTILITIES
+   ========================================================= */
+.text-gradient {
+    background: linear-gradient(
+        100deg,
+        #a99fff,
+        #62d5d0,
+        #f0c77f
+    );
+
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.text-muted-custom {
+    color: var(--color-text-muted) !important;
+}
+
+.section-spacing {
+    padding-top: 55px;
+    padding-bottom: 55px;
+}
+
+.section-heading {
+    margin-bottom: 12px;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+}
+
+.section-description {
+    max-width: 650px;
+    line-height: 1.8;
+}
+
+/* =========================================================
+   10. RESPONSIVE DESIGN
+   ========================================================= */
+@media (max-width: 991px) {
+
+    .app-header .navbar {
+        padding: 10px 4%;
+    }
+
+    .navbar-collapse {
+        padding: 18px 0 10px;
+    }
+
+    .navbar-nav {
+        align-items: stretch !important;
+    }
+
+    .navbar-nav .nav-link {
+        padding: 12px 14px !important;
+    }
+
+    .navbar-nav .btn {
+        margin-top: 8px;
+    }
+
+}
+
+@media (max-width: 576px) {
+
+    body {
+        background-attachment: scroll;
+    }
+
+    .navbar-brand {
+        font-size: 1.35rem;
+    }
+
+    .brand-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    .flash-message {
+        width: 100%;
+        font-size: 0.9rem;
+    }
+
+    .section-spacing {
+        padding-top: 35px;
+        padding-bottom: 35px;
+    }
+
+    .surface-card {
+        padding: 19px;
+    }
+
+}

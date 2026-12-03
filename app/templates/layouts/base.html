@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="QuizVerse - Learn, challenge yourself, and grow your knowledge.">
+
+    <title>{% block title %}QuizVerse{% endblock %}</title>
+
+    <!-- Bootstrap 5.3.9 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Application styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+
+    {% block styles %}{% endblock %}
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Main navigation -->
+        <header class="app-header">
+            <nav class="navbar navbar-expand-lg">
+                <div class="container-fluid">
+                    <a class="navbar-brand" href="{{ url_for('main.index') }}">
+                        <span class="brand-icon">
+                            <i class="bi bi-mortarboard-fill"></i>
+                        </span>
+                        <span>Quiz<span class="brand-highlight">Verse</span></span>
+                    </a>
+
+                    <button
+                        class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNavigation"
+                        aria-controls="mainNavigation"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+
+                        <i class="bi bi-list"></i>
+                    </button>
+
+                    <div class="collapse navbar-collapse" id="mainNavigation">
+                        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+                            <!-- Public navigation -->
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('main.index') }}">
+                                    <i class="bi bi-house-door"></i>
+                                    Home
+                                </a>
+                            </li>
+                            <!--
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('quiz.browse') }}">
+                                    <i class="bi bi-grid"></i>
+                                    Explore Quizzes
+                                </a>
+                            </li>-->
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('leaderboard.index') }}">
+                                    <i class="bi bi-trophy-fill"></i>
+                                    Leaderboard
+                                </a>
+                            </li>
+
+                            {% if current_user.is_authenticated %}
+                                <!-- Authenticated learner navigation -->
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ url_for('player.dashboard') }}">
+                                        <i class="bi bi-speedometer2"></i>
+                                        Dashboard
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <span class="nav-link user-greeting">
+                                        <i class="bi bi-person-circle"></i>
+                                        {{ current_user.username }}
+                                    </span>
+                                </li>
+
+                                <li class="nav-item">
+                                    <form method="POST" action="{{ url_for('auth.logout') }}">
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}">
+
+                                        <button type="submit" class="btn btn-outline-light btn-sm">
+                                            <i class="bi bi-box-arrow-right"></i>
+                                            Sign out
+                                        </button>
+                                    </form>
+                                </li>
+
+                            {% else %}
+                                <li class="nav-item">
+                                    <a class="btn btn-primary btn-sm" href="{{ url_for('auth.login', next=request.args.get('next', '')) }}">
+                                        Get started
+                                    </a>
+                                </li>
+
+                            {% endif %}
+
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <!-- Flash notifications -->
+        <div class="container flash-container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} flash-message" 
+                            role="alert">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+        </div>
+
+        <!-- Page content -->
+        <main class="app-main">
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="container">
+                <p>
+                    &copy; {{ now.year if now is defined else 2026 }}
+                    QuizVerse. Learn something new every day.
+                </p>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Application JavaScript -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

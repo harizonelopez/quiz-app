@@ -1,0 +1,1 @@
+# Route blueprints are registered in the app factory
