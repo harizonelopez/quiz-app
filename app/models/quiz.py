@@ -4,7 +4,10 @@ from app.extensions import db
 class Quiz(db.Model):
     __tablename__ = "quizzes"
 
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(
+        db.Integer, 
+        primary_key=True
+    )
 
     category_id = db.Column(
         db.Integer,
@@ -13,7 +16,10 @@ class Quiz(db.Model):
         index=True
     )
 
-    title = db.Column(db.String(150), nullable=False)
+    title = db.Column(
+        db.String(150), 
+        nullable=False
+    )
 
     slug = db.Column(
         db.String(180),
@@ -22,7 +28,10 @@ class Quiz(db.Model):
         index=True
     )
 
-    description = db.Column(db.Text, nullable=True)
+    description = db.Column(
+        db.Text, 
+        nullable=True
+    )
 
     difficulty = db.Column(
         db.String(20),

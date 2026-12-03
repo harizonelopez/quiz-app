@@ -4,7 +4,10 @@ from app.extensions import db
 class Question(db.Model):
     __tablename__ = "questions"
 
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(
+        db.Integer, 
+        primary_key=True
+    )
 
     quiz_id = db.Column(
         db.Integer,
@@ -13,7 +16,10 @@ class Question(db.Model):
         index=True
     )
 
-    question_text = db.Column(db.Text, nullable=False)
+    question_text = db.Column(
+        db.Text, 
+        nullable=False
+    )
 
     question_type = db.Column(
         db.String(20),
@@ -21,17 +27,32 @@ class Question(db.Model):
         default="multiple_choice"
     )
 
-    option_a = db.Column(db.String(500), nullable=False)
-    option_b = db.Column(db.String(500), nullable=False)
-    option_c = db.Column(db.String(500), nullable=True)
-    option_d = db.Column(db.String(500), nullable=True)
+    option_a = db.Column(
+        db.String(500), 
+        nullable=False
+    )
+    option_b = db.Column(
+        db.String(500), 
+        nullable=False
+    )
+    option_c = db.Column(
+        db.String(500), 
+        nullable=True
+    )
+    option_d = db.Column(
+        db.String(500), 
+        nullable=True
+    )
 
     correct_answer = db.Column(
         db.String(1),
         nullable=False
     )
 
-    explanation = db.Column(db.Text, nullable=True)
+    explanation = db.Column(
+        db.Text, 
+        nullable=True
+    )
 
     points = db.Column(
         db.Integer,

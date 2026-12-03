@@ -35,7 +35,6 @@ class QuizAttempt(db.Model):
         nullable=True
     )
 
-
     score = db.Column(
         db.Integer, 
         nullable=False, 

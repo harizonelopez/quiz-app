@@ -148,6 +148,5 @@ class QuestionForm(FlaskForm):
 
     def validate_correct_answer(self, field):
         selected_option = getattr(self, f"option_{field.data.lower()}")
-
         if not selected_option.data or not selected_option.data.strip():
             raise ValidationError("The selected correct answer must have an option value.")
