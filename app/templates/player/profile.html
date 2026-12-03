@@ -1,0 +1,149 @@
+{% extends "layouts/base.html" %}
+{% block title %}Edit Profile | QuizVerse{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/player-profile.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="profile-page">
+    <div class="profile-header">
+        <div>
+            <span class="profile-eyebrow">ACCOUNT SETTINGS</span>
+            <h1>Edit Your Profile</h1>
+            <p>Manage your account information and keep your details up to date.</p>
+        </div>
+
+        <a href="{{ url_for('player.dashboard') }}" class="profile-back">
+            <i class="bi bi-arrow-left"></i>
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div class="profile-layout">
+        <aside class="profile-sidebar">
+            <div class="profile-avatar">
+                <i class="bi bi-person-fill"></i>
+            </div>
+
+            <h3>{{ current_user.username }}</h3>
+            <p>{{ current_user.email }}</p>
+
+            <span class="profile-role">
+                <i class="bi bi-mortarboard-fill"></i>
+                Learner Account
+            </span>
+
+            <div class="profile-sidebar-divider"></div>
+
+            <div class="profile-sidebar-info">
+                <span>Member Since</span>
+                <strong>{{ current_user.created_at.strftime('%d %B %Y') }}</strong>
+            </div>
+
+            <div class="profile-sidebar-info">
+                <span>Account Status</span>
+                <strong class="account-active">
+                    <i class="bi bi-check-circle-fill"></i>
+                    Active
+                </strong>
+            </div>
+        </aside>
+
+        <div class="profile-form-card">
+            <div class="profile-form-heading">
+                <div class="profile-heading-icon">
+                    <i class="bi bi-person-gear"></i>
+                </div>
+                <div>
+                    <h2>Personal Information</h2>
+                    <p>Update your username and email address.</p>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('player.edit_profile') }}">
+                {{ form.hidden_tag() }}
+
+                <div class="profile-field">
+                    {{ form.username.label }}
+                    <div class="profile-input-wrapper">
+                        <i class="bi bi-person"></i>
+                        {{ form.username(class="profile-input", placeholder="Enter username") }}
+                    </div>
+                    {% for error in form.username.errors %}
+                        <small class="profile-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="profile-field">
+                    {{ form.email.label }}
+                    <div class="profile-input-wrapper">
+                        <i class="bi bi-envelope"></i>
+                        {{ form.email(class="profile-input", placeholder="Enter email address") }}
+                    </div>
+                    {% for error in form.email.errors %}
+                        <small class="profile-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="profile-section-divider"></div>
+
+                <div class="profile-form-heading password-heading">
+                    <div class="profile-heading-icon">
+                        <i class="bi bi-shield-lock"></i>
+                    </div>
+                    <div>
+                        <h2>Change Password</h2>
+                        <p>Leave these fields empty if you don't want to change your password.</p>
+                    </div>
+                </div>
+
+                <div class="profile-field">
+                    {{ form.current_password.label }}
+                    <div class="profile-input-wrapper">
+                        <i class="bi bi-lock"></i>
+                        {{ form.current_password(class="profile-input", placeholder="Current password") }}
+                    </div>
+                    {% for error in form.current_password.errors %}
+                        <small class="profile-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="profile-field">
+                    {{ form.new_password.label }}
+                    <div class="profile-input-wrapper">
+                        <i class="bi bi-key"></i>
+                        {{ form.new_password(class="profile-input", placeholder="New password") }}
+                    </div>
+                    {% for error in form.new_password.errors %}
+                        <small class="profile-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="profile-field">
+                    {{ form.confirm_password.label }}
+                    <div class="profile-input-wrapper">
+                        <i class="bi bi-shield-check"></i>
+                        {{ form.confirm_password(class="profile-input", placeholder="Confirm new password") }}
+                    </div>
+                    {% for error in form.confirm_password.errors %}
+                        <small class="profile-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="profile-actions">
+                    <a href="{{ url_for('player.dashboard') }}" class="profile-cancel">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="profile-save">
+                        <i class="bi bi-check2-circle"></i>
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+</section>
+{% endblock %}

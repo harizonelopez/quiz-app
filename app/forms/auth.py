@@ -12,11 +12,13 @@ from wtforms.validators import (
     Length,
     EqualTo,
     Regexp,
-    ValidationError
+    ValidationError,
+    Optional
 )
 from app.models import User
 from email_validator import validate_email, EmailNotValidError
 from difflib import SequenceMatcher
+from flask_login import current_user
 
 COMMON_EMAIL_DOMAINS = [
     "gmail.com",
@@ -186,3 +188,97 @@ class ResetPasswordForm(FlaskForm):
 
     submit = SubmitField("Update Password")
 
+
+class ProfileEditForm(FlaskForm):
+    username = StringField(
+        "Username",
+        validators=[
+            DataRequired(message="Enter your username."),
+            Length(min=2, max=30),
+            Regexp(
+                r"^[A-Za-z0-9]+(?:[ _'-][A-Za-z0-9]+)*$",
+                message="Use letters, numbers, spaces, hyphens or apostrophes."
+            )
+        ]
+    )
+
+    email = EmailField(
+        "Email Address",
+        validators=[
+            DataRequired(),
+            Email(),
+            Length(max=100)
+        ]
+    )
+
+    current_password = PasswordField(
+        "Current Password",
+        validators=[Optional()]
+    )
+
+    new_password = PasswordField(
+        "New Password",
+        validators=[
+            Optional(),
+            Length(
+                min=8,
+                message="Password must contain at least 8 characters."
+            )
+        ]
+    )
+
+    confirm_password = PasswordField(
+        "Confirm New Password",
+        validators=[
+            Optional(),
+            EqualTo(
+                "new_password",
+                message="Passwords must match."
+            )
+        ]
+    )
+
+    submit = SubmitField("Save Changes")
+
+    def validate_username(self, username):
+        existing_user = User.query.filter(
+            User.username == username.data.strip(),
+            User.id != current_user.id
+        ).first()
+
+        if existing_user:
+            raise ValidationError("Username already taken.")
+
+    def validate_email(self, email):
+        email_address = email.data.strip().lower()
+
+        suggested_domain = suggest_email_domain(email_address)
+        if suggested_domain:
+            raise ValidationError(f"Did you mean @{suggested_domain}? Check the email address.")
+
+        try:
+            validated = validate_email(email_address, check_deliverability=True)
+            email.data = validated.normalized
+
+        except EmailNotValidError:
+            raise ValidationError("Enter valid email address.")
+
+        existing_user = User.query.filter(
+            User.email == email.data,
+            User.id != current_user.id
+        ).first()
+
+        if existing_user:
+            raise ValidationError("Email address already registered.")
+
+    def validate_current_password(self, field):
+        if self.new_password.data or self.confirm_password.data:
+            if not field.data:
+                raise ValidationError("Enter current password to change it.")
+
+            if not current_user.check_password(field.data):
+                raise ValidationError("Current password is incorrect.")
+
+    def validate_new_password(self, field):
+        if self.confirm_password.data and not field.data:
+            raise ValidationError("Enter new password.")
