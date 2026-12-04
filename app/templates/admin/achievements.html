@@ -1,0 +1,160 @@
+{% extends "layouts/admin-base.html" %}
+{% block title %}Learner Achievements | QuizVerse Admin{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin-achievements.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="admin-achievements-page">
+    <!-- Page Header -->
+    <div class="achievements-header">
+        <div>
+            <span class="achievements-eyebrow">LEARNER PERFORMANCE</span>
+            <h1>Learner Achievements</h1>
+            <p>Monitor achievement progress and celebrate learner milestones.</p>
+        </div>
+
+        <div class="achievements-header-icon">
+            <i class="bi bi-trophy-fill"></i>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="achievements-stats">
+        <div class="achievement-stat-card">
+            <div class="achievement-stat-icon learners">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div>
+                <span>Total Learners</span>
+                <h3>{{ total_learners }}</h3>
+            </div>
+        </div>
+
+        <div class="achievement-stat-card">
+            <div class="achievement-stat-icon available">
+                <i class="bi bi-award-fill"></i>
+            </div>
+            <div>
+                <span>Available Achievements</span>
+                <h3>{{ total_achievements }}</h3>
+            </div>
+        </div>
+
+        <div class="achievement-stat-card">
+            <div class="achievement-stat-icon unlocked">
+                <i class="bi bi-unlock-fill"></i>
+            </div>
+            <div>
+                <span>Total Unlocks</span>
+                <h3>{{ total_unlocked }}</h3>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Learner Achievement Records -->
+    <div class="achievements-table-panel">
+        <div class="achievements-table-heading">
+            <div>
+                <h2>Learner Achievement Records</h2>
+                <p>View achievement progress for individual learners.</p>
+            </div>
+
+            <i class="bi bi-bar-chart-line-fill"></i>
+        </div>
+
+        {% if learner_achievements %}
+            <div class="achievements-table-wrapper">
+                <table class="achievements-table">
+                    <thead>
+                        <tr>
+                            <th>Learner</th>
+                            <th>Achievements Unlocked</th>
+                            <th>Progress</th>
+                            <th>Achievement Status</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for learner, unlocked_count in learner_achievements %}
+                            <tr>
+                                <td>
+                                    <div class="achievement-learner">
+                                        <div class="achievement-learner-avatar">
+                                            {{ learner.username[0]|upper }}
+                                        </div>
+
+                                        <div>
+                                            <strong>{{ learner.username }}</strong>
+                                            <span>Player #{{ learner.id }}</span>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <strong class="achievement-count">
+                                        {{ unlocked_count }}
+                                    </strong>
+                                    <span class="achievement-total">
+                                        / {{ total_achievements }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% set progress = (unlocked_count / total_achievements * 100)|round|int if total_achievements else 0 %}
+
+                                    <div class="achievement-progress">
+                                        <div class="achievement-progress-track">
+                                            <div
+                                                class="achievement-progress-fill"
+                                                style="width: {{ progress }}%;">
+                                            </div>
+                                        </div>
+
+                                        <span>{{ progress }}%</span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    {% if unlocked_count > 0 %}
+                                        <span class="achievement-status unlocked">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                            Has Achievements
+                                        </span>
+                                    {% else %}
+                                        <span class="achievement-status none">
+                                            <i class="bi bi-hourglass"></i>
+                                            None Unlocked
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <a href="{{ url_for('admin.learner_achievements', learner_id=learner.id) }}" class="achievement-view-link">
+                                        View Records
+                                        <i class="bi bi-arrow-up-right"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+            <div class="achievements-empty-state">
+                <div class="achievements-empty-icon">
+                    <i class="bi bi-trophy"></i>
+                </div>
+
+                <h3>No learner records found</h3>
+                <p>Registered learners will appear here when their accounts are available.</p>
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

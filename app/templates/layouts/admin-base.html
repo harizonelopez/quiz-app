@@ -63,6 +63,11 @@
                     <span>Learners</span>
                 </a>
 
+                <a href="{{ url_for('admin.achievements') }}" class="admin-nav-link {% if request.endpoint in ['admin.achievements', 'admin.learner_achievements'] %}active{% endif %}">
+                    <i class="bi bi-trophy-fill"></i>
+                    <span>Achievements</span>
+                </a>
+
                 <a href="{{ url_for('admin.quiz_trials') }}" class="admin-nav-link {% if request.endpoint in ['admin.quiz_trials'] %}active{% endif %}">
                     <i class="bi bi-clipboard-data-fill"></i>
                     <span>Quiz trials</span>

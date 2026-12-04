@@ -7,7 +7,16 @@ from flask import (
     render_template
 )
 from flask_login import current_user
-from app.models import User, Quiz, Category, QuizAttempt, Question, AttemptAnswer
+from app.models import (
+    User,
+    Quiz,
+    Category,
+    QuizAttempt,
+    Question,
+    AttemptAnswer,
+    Achievement,
+    UserAchievement
+)
 from datetime import datetime
 import re
 from flask import flash
@@ -612,6 +621,61 @@ def reports():
         quiz_performance=quiz_performance,
         category_performance=category_performance,
         learner_performance=learner_performance
+    )
+
+
+# =========================================
+# LEARNER ACHIEVEMENTS MANAGEMENT
+# =========================================
+@admin.route("/achievements")
+def achievements():
+    learner_achievements = (
+        db.session.query(
+            User, func.count(UserAchievement.id).label("unlocked_count")
+        )
+        .outerjoin(
+            UserAchievement,
+            User.id == UserAchievement.user_id
+        )
+        .filter(User.role == "player")
+        .group_by(User.id)
+        .order_by(User.username.asc())
+        .all()
+    )
+
+    total_achievements = Achievement.query.count()
+    total_unlocked = UserAchievement.query.count()
+
+    return render_template(
+        "admin/achievements.html",
+        learner_achievements=learner_achievements,
+        total_learners=len(learner_achievements),
+        total_achievements=total_achievements,
+        total_unlocked=total_unlocked
+    )
+
+
+@admin.route("/achievements/learner/<int:learner_id>")
+def learner_achievements(learner_id):
+    learner = User.query.filter_by(
+        id=learner_id,
+        role="player"
+    ).first_or_404()
+
+    unlocked_achievements = (
+        UserAchievement.query
+        .filter_by(user_id=learner.id)
+        .order_by(UserAchievement.unlocked_at.desc())
+        .all()
+    )
+    total_achievements = Achievement.query.count()
+
+    return render_template(
+        "admin/learner-achievements.html",
+        learner=learner,
+        unlocked_achievements=unlocked_achievements,
+        unlocked_count=len(unlocked_achievements),
+        total_achievements=total_achievements
     )
 
 

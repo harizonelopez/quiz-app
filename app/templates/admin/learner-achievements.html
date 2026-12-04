@@ -1,0 +1,157 @@
+{% extends "layouts/admin-base.html" %}
+{% block title %}{{ learner.username }}'s Achievements | QuizVerse Admin{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin-achievements.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="admin-achievements-page learner-achievements-detail">
+    <!-- Page Header -->
+    <div class="achievements-header">
+        <div>
+            <span class="achievements-eyebrow">LEARNER PERFORMANCE</span>
+            <h1>{{ learner.username }}'s Achievements</h1>
+            <p>Review this learner's achievement history and progress.</p>
+        </div>
+
+        <div class="achievements-header-icon">
+            <i class="bi bi-trophy-fill"></i>
+        </div>
+    </div>
+
+    <!-- Learner Information -->
+    <div class="achievement-profile-panel">
+        <div class="achievement-profile-avatar">
+            {{ learner.username[0]|upper }}
+        </div>
+
+        <div class="achievement-profile-info">
+            <h2>{{ learner.username }}</h2>
+            <p>{{ learner.email }}</p>
+            <span>Learner #{{ learner.id }}</span>
+        </div>
+
+        <a href="{{ url_for('admin.achievements') }}" class="achievement-back-link">
+            <i class="bi bi-arrow-left"></i>
+            Back
+        </a>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="achievements-stats">
+        <div class="achievement-stat-card">
+            <div class="achievement-stat-icon unlocked">
+                <i class="bi bi-award-fill"></i>
+            </div>
+            <div>
+                <span>Achievements Unlocked</span>
+                <h3>{{ unlocked_count }}</h3>
+            </div>
+        </div>
+
+        <div class="achievement-stat-card">
+            <div class="achievement-stat-icon available">
+                <i class="bi bi-collection"></i>
+            </div>
+            <div>
+                <span>Total Available</span>
+                <h3>{{ total_achievements }}</h3>
+            </div>
+        </div>
+
+        <div class="achievement-stat-card">
+            <div class="achievement-stat-icon learners">
+                <i class="bi bi-lightning-charge-fill"></i>
+            </div>
+            <div>
+                <span>XP Earned</span>
+                <h3>{{ unlocked_achievements|sum(attribute='achievement.xp_reward') }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Achievement Progress -->
+    {% set progress = (unlocked_count / total_achievements * 100)|round|int if total_achievements else 0 %}
+    <div class="achievement-overall-progress">
+        <div class="achievement-overall-heading">
+            <div>
+                <h2>Overall Progress</h2>
+                <p>Achievement completion rate</p>
+            </div>
+
+            <strong>{{ progress }}%</strong>
+        </div>
+
+        <div class="achievement-overall-track">
+            <div
+                class="achievement-overall-fill"
+                style="width: {{ progress }}%;">
+            </div>
+        </div>
+
+        <span>{{ unlocked_count }} of {{ total_achievements }} achievements unlocked</span>
+    </div>
+
+    <!-- Unlocked Achievement Records -->
+    <div class="achievements-table-panel">
+        <div class="achievements-table-heading">
+            <div>
+                <h2>Unlocked Achievements</h2>
+                <p>Achievements earned by {{ learner.username }}.</p>
+            </div>
+
+            <i class="bi bi-stars"></i>
+        </div>
+
+        {% if unlocked_achievements %}
+            <div class="learner-achievement-grid">
+                {% for record in unlocked_achievements %}
+                    <article class="learner-achievement-card">
+
+                        <div class="learner-achievement-icon">
+                            <i class="bi {{ record.achievement.icon }}"></i>
+                        </div>
+
+                        <div class="learner-achievement-content">
+                            <div class="learner-achievement-top">
+                                <span class="learner-achievement-category">
+                                    {{ record.achievement.category|replace('-', ' ')|title }}
+                                </span>
+
+                                <span class="learner-achievement-xp">
+                                    <i class="bi bi-lightning-charge-fill"></i>
+                                    {{ record.achievement.xp_reward }} XP
+                                </span>
+                            </div>
+
+                            <h3>{{ record.achievement.name }}</h3>
+                            <p>{{ record.achievement.description }}</p>
+
+                            <div class="learner-achievement-unlocked">
+                                <i class="bi bi-check-circle-fill"></i>
+                                Unlocked
+                                <span>
+                                    {{ record.unlocked_at.strftime('%d %b %Y, %H:%M') if record.unlocked_at else 'Date unavailable' }}
+                                </span>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+            <div class="achievements-empty-state">
+                <div class="achievements-empty-icon">
+                    <i class="bi bi-award"></i>
+                </div>
+
+                <h3>No achievements unlocked yet</h3>
+                <p>The learner hasn't unlocked any achievements. Achievements will appear here as soon as they are achieved.</p>
+            </div>
+        {% endif %}
+    </div>
+
+</section>
+{% endblock %}
