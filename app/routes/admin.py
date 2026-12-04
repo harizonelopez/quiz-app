@@ -51,7 +51,7 @@ def dashboard():
     published_quizzes = Quiz.query.filter_by(is_published=True).count()
     draft_quizzes = Quiz.query.filter_by(is_published=False).count()
 
-    # Category and question statistics
+    # Category & question statistics
     total_categories = Category.query.count()
     active_categories = Category.query.filter_by(is_active=True).count()
     total_questions = Question.query.count()
@@ -60,6 +60,23 @@ def dashboard():
     total_attempts = QuizAttempt.query.count()
     completed_attempts = QuizAttempt.query.filter_by(status="completed").count()
     in_progress_attempts = QuizAttempt.query.filter_by(status="in_progress").count()
+
+    # Achievement statistics
+    total_achievements = Achievement.query.count()
+
+    unlocked_achievements = (
+        UserAchievement.query
+        .join(User, User.id == UserAchievement.user_id)
+        .filter(User.role == "player")
+        .count()
+    )
+
+    learners_with_achievements = (
+        db.session.query(func.count(func.distinct(UserAchievement.user_id)))
+        .join(User, User.id == UserAchievement.user_id)
+        .filter(User.role == "player")
+        .scalar()
+    ) or 0
 
     # Performance statistics
     completed_records = QuizAttempt.query.filter_by(status="completed").all()
@@ -83,7 +100,9 @@ def dashboard():
     ) if completed_attempts else 0
 
     # Recent activity
-    recent_attempts = QuizAttempt.query.order_by(QuizAttempt.started_at.desc()).limit(8).all()
+    recent_attempts = QuizAttempt.query.order_by(
+        QuizAttempt.started_at.desc()
+    ).limit(8).all()
 
     return render_template(
         "admin/dashboard.html",
@@ -100,6 +119,9 @@ def dashboard():
         total_attempts=total_attempts,
         completed_attempts=completed_attempts,
         in_progress_attempts=in_progress_attempts,
+        total_achievements=total_achievements,
+        unlocked_achievements=unlocked_achievements,
+        learners_with_achievements=learners_with_achievements,
         average_score=average_score,
         passed_attempts=passed_attempts,
         failed_attempts=failed_attempts,
@@ -271,7 +293,7 @@ def toggle_category(category_id):
 
     status = "activated" if category.is_active else "deactivated"
 
-    flash(f"Category {status} successfully.", "success")
+    flash(f"Category {status}", "success")
     return redirect(url_for("admin.categories"))
 
 
@@ -348,7 +370,7 @@ def add_quiz():
         db.session.add(quiz)
         db.session.commit()
 
-        flash("Quiz created successfully. You can now add questions.", "success")
+        flash("Quiz created, you can now add questions.", "success")
         return redirect(url_for("admin.quizzes"))
 
     if form.is_published.data:
@@ -414,7 +436,7 @@ def toggle_quiz_publish(quiz_id):
 
     status = "published" if quiz.is_published else "unpublished"
 
-    flash(f"Quiz {status} successfully.", "success")
+    flash(f"Quiz {status}", "success")
     return redirect(url_for("admin.quizzes"))
 
 
