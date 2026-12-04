@@ -44,10 +44,8 @@ def index():
     current_player = next(
         (
             item for item in rankings
-            if current_user.is_authenticated
-            and item["player"].id == current_user.id
-        ),
-        None
+            if current_user.is_authenticated and item["player"].id == current_user.id
+        ), None
     )
 
     return render_template(
