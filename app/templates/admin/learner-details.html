@@ -54,11 +54,18 @@
         <div class="learner-profile-id">
             <span>LEARNER ID</span>
             <strong>#{{ learner.id }}</strong>
-            
-            <a href="{{ url_for('admin.edit_learner', learner_id=learner.id) }}" class="learner-edit-profile-btn">
-                <i class="bi bi-pencil-square"></i>
-                Edit Learner
-            </a>
+
+            <div class="learner-profile-actions">
+                <a href="{{ url_for('admin.edit_learner', learner_id=learner.id) }}" class="learner-edit-profile-btn">
+                    <i class="bi bi-pencil-square"></i>
+                    Edit Learner
+                </a>
+
+                <a href="{{ url_for('admin.download_learner_report', learner_id=learner.id) }}" class="learner-download-report-btn">
+                    <i class="bi bi-file-earmark-pdf-fill"></i>
+                    Download Report
+                </a>
+            </div>
         </div>
     </div>
 
@@ -197,6 +204,51 @@
                 </p>
             </div>
         </div>
+    </div>
+
+    <!-- Learner Achievements -->
+    <div class="learner-achievements-panel">
+        <div class="learner-panel-heading">
+            <div>
+                <h2>Learner Achievements</h2>
+                <p>Achievements earned through learning and quiz participation</p>
+            </div>
+            <i class="bi bi-trophy-fill"></i>
+        </div>
+
+        {% set unlocked_achievements = learner.achievements |selectattr('achievement')|list %}
+
+        {% if unlocked_achievements %}
+            <div class="learner-achievements-grid">
+                {% for item in unlocked_achievements %}
+                    <div class="learner-achievement-card">
+                        <div class="learner-achievement-icon">
+                            <i class="bi {{ item.achievement.icon or 'bi-award' }}"></i>
+                        </div>
+
+                        <div class="learner-achievement-info">
+                            <h3>{{ item.achievement.name }}</h3>
+                            <p>{{ item.achievement.description or 'No description available.' }}</p>
+
+                            <span class="learner-achievement-date">
+                                <i class="bi bi-calendar-check"></i>
+                                Unlocked:
+                                {{ item.unlocked_at.strftime('%d %b %Y') if item.unlocked_at else 'Date unavailable' }}
+                            </span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="learners-empty-state">
+                <div class="learners-empty-icon">
+                    <i class="bi bi-award"></i>
+                </div>
+
+                <h3>No achievements earned yet</h3>
+                <p>This learner has not unlocked any achievements.</p>
+            </div>
+        {% endif %}
     </div>
 
     <!-- Quiz History -->

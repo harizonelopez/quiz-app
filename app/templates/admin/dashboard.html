@@ -116,7 +116,7 @@
         </div>
     </div>
 
-    <!-- Categories and Questions -->
+    <!-- Categories & Questions -->
     <div class="dashboard-section-heading">
         <div>
             <span>LEARNING CONTENT</span>
@@ -147,6 +147,53 @@
                 <span>Total Questions</span>
                 <h2>{{ total_questions }}</h2>
                 <small>Across all quizzes</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Achievements Overview -->
+    <div class="dashboard-section-heading">
+        <div>
+            <span>LEARNER RECOGNITION</span>
+            <h2>Achievements Overview</h2>
+        </div>
+
+        <a href="{{ url_for('admin.achievements') }}" class="dashboard-section-link">
+            Manage achievements <i class="bi bi-arrow-up-right"></i>
+        </a>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card stat-achievements">
+            <div class="stat-icon">
+                <i class="bi bi-award-fill"></i>
+            </div>
+            <div class="stat-info">
+                <span>Total Achievements</span>
+                <h2>{{ total_achievements }}</h2>
+                <small>Available achievement badges</small>
+            </div>
+        </div>
+
+        <div class="stat-card stat-unlocked">
+            <div class="stat-icon">
+                <i class="bi bi-trophy-fill"></i>
+            </div>
+            <div class="stat-info">
+                <span>Achievements Unlocked</span>
+                <h2>{{ unlocked_achievements }}</h2>
+                <small>Total learner unlock records</small>
+            </div>
+        </div>
+
+        <div class="stat-card stat-achievers">
+            <div class="stat-icon">
+                <i class="bi bi-person-check-fill"></i>
+            </div>
+            <div class="stat-info">
+                <span>Learners with Achievements</span>
+                <h2>{{ learners_with_achievements }}</h2>
+                <small>Learners who earned at least one</small>
             </div>
         </div>
     </div>
