@@ -11,7 +11,6 @@ document.addEventListener("DOMContentLoaded", function () {
     Chart.defaults.font.size = 11;
 
     const gridColor = "rgba(148, 163, 184, 0.10)";
-
     const tooltipOptions = {
         backgroundColor: "#111c35",
         titleColor: "#f1f5ff",
@@ -22,7 +21,7 @@ document.addEventListener("DOMContentLoaded", function () {
         cornerRadius: 8
     };
 
-    // Shared doughnut-chart configuration
+    // Shared doughnut chart configuration
     function createDoughnutChart(canvasId, labels, values, colors) {
         const canvas = document.getElementById(canvasId);
         if (!canvas) return;
