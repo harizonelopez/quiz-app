@@ -82,8 +82,24 @@
                 <small>Subjects to explore</small>
             </div>
         </div>
-
     </div>
+
+    <!-- Learning report -->
+    <section class="dashboard-section">
+        <div class="section-heading">
+            <div>
+                <span class="section-eyebrow">YOUR PERFORMANCE SUMMARY</span>
+                <h2>Learning Report</h2>
+                <p>Review your quiz results and track your learning progress.</p>
+            </div>
+
+            <a href="{{ url_for('player.download_report') }}" class="btn btn-primary">
+                <i class="bi bi-file-earmark-pdf"></i>
+                Download PDF Report
+                <i class="bi bi-download"></i>
+            </a>
+        </div>
+    </section>
 
     <!-- Learning shortcuts -->
     <section class="dashboard-section" id="learning-categories">
@@ -102,11 +118,8 @@
 
         {% if categories %}
             <div class="category-grid">
-
                 {% for category in categories %}
-                    <a href="{{ url_for('quiz.browse', category=category.slug) }}"
-                       class="category-card">
-
+                    <a href="{{ url_for('quiz.browse', category=category.slug) }}" class="category-card">
                         <div class="category-icon">
                             <i class="bi {{ category.icon }}"></i>
                         </div>
@@ -118,19 +131,15 @@
                             Explore subject
                             <i class="bi bi-arrow-up-right"></i>
                         </span>
-
                     </a>
                 {% endfor %}
-
             </div>
         {% else %}
-
             <div class="empty-state">
                 <i class="bi bi-collection"></i>
                 <h3>No categories available yet</h3>
                 <p>Learning subjects will appear here once they are added.</p>
             </div>
-
         {% endif %}
     </section>
 
@@ -168,13 +177,10 @@
                                 </strong>
                                 <span>Score</span>
                             </div>
-
                         </div>
                     {% endfor %}
-
                 </div>
             {% else %}
-
                 <div class="empty-state compact-empty">
                     <i class="bi bi-hourglass-split"></i>
                     <h3>Your journey starts here</h3>
@@ -230,6 +236,5 @@
             </div>
         </section>
     </div>
-    
 </section>
 {% endblock %}

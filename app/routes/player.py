@@ -1,9 +1,18 @@
-from app.extensions import db
-from flask import Blueprint, render_template, redirect, url_for, flash
+from datetime import datetime, timezone
+from flask import (
+    Blueprint,
+    render_template,
+    redirect,
+    url_for,
+    flash,
+    send_file
+)
 from flask_login import login_required, current_user
+from werkzeug.utils import secure_filename
+from app.extensions import db
 from app.models import Category, QuizAttempt, Achievement
 from app.forms.auth import ProfileEditForm
-from datetime import datetime, timezone
+from app.services.report_service import generate_learner_report
 
 player = Blueprint("player", __name__, url_prefix="/player")
 
@@ -20,7 +29,6 @@ def dashboard():
 
     attempts = QuizAttempt.query.filter_by(user_id=current_user.id)
     total_attempts = attempts.count()
-
     recent_attempts = (
         attempts
         .order_by(QuizAttempt.started_at.desc())
@@ -31,7 +39,9 @@ def dashboard():
     average_score = 0
     if total_attempts:
         average_score = round(
-            attempts.with_entities(db.func.avg(QuizAttempt.percentage)).scalar() or 0, 1
+            attempts.with_entities(
+                db.func.avg(QuizAttempt.percentage)
+            ).scalar() or 0, 1
         )
 
     unlocked_achievements = [
@@ -91,7 +101,6 @@ def achievements():
     }
 
     total_completed = len(completed_attempts)
-
     high_performance = sum(
         1 for attempt in completed_attempts
         if attempt.percentage >= 80
@@ -99,12 +108,11 @@ def achievements():
 
     completed_categories = {
         attempt.quiz.category_id
-        for attempt in completed_attempts 
+        for attempt in completed_attempts
         if attempt.quiz
     }
 
     today = datetime.now(timezone.utc).date()
-
     completed_today = sum(
         1 for attempt in completed_attempts
         if attempt.completed_at and attempt.completed_at.date() == today
@@ -155,5 +163,35 @@ def achievements():
         unlocked_count=unlocked_count,
         total_count=total_count,
         completion_percentage=completion_percentage
+    )
+
+
+@player.route("/report/download")
+@login_required
+def download_report():
+    attempts = (
+        QuizAttempt.query
+        .filter_by(
+            user_id=current_user.id,
+            status="completed"
+        )
+        .order_by(
+            QuizAttempt.completed_at.desc(),
+            QuizAttempt.started_at.desc()
+        )
+        .all()
+    )
+
+    pdf_buffer = generate_learner_report(
+        current_user, attempts
+    )
+
+    safe_username = secure_filename(current_user.username) or "learner"
+
+    return send_file(
+        pdf_buffer,
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=f"quizverse_report_{safe_username}.pdf"
     )
 
