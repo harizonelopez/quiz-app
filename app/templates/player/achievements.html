@@ -1,0 +1,191 @@
+{% extends "layouts/base.html" %}
+{% block title %}Achievements | QuizVerse{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/player-achievements.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="container py-5 achievements-page">
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="text-uppercase small fw-semibold text-primary">
+                Learner achievements
+            </span>
+            <h1 class="fw-bold mt-2">Your Achievements</h1>
+            <p class="text-secondary mb-0">
+                Track your milestones, celebrate your progress and unlock new rewards.
+            </p>
+        </div>
+
+        <a href="{{ url_for('player.dashboard') }}" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left me-2"></i>Dashboard
+        </a>
+    </div>
+
+    <!-- Overall Progress -->
+    <div class="progress-overview mb-5">
+        <div class="row align-items-center g-4">
+            <div class="col-md-4">
+                <div class="small opacity-75">Achievements unlocked</div>
+                <div class="display-5 fw-bold mt-1">
+                    {{ unlocked_count }}
+                    <span class="fs-4 opacity-75">/ {{ total_count }}</span>
+                </div>
+                <div class="small opacity-75 mt-2">
+                    Keep learning and earn more rewards.
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="fw-semibold">Overall completion</span>
+                    <span class="fw-bold">{{ completion_percentage }}%</span>
+                </div>
+
+                <div class="progress">
+                    <div
+                        class="progress-bar"
+                        role="progressbar"
+                        style="width: {{ completion_percentage }}%;"
+                        aria-valuenow="{{ completion_percentage }}"
+                        aria-valuemin="0"
+                        aria-valuemax="100">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% set category_names = {
+        'milestones': 'Quiz Milestones',
+        'performance': 'Performance',
+        'discovery': 'Learning & Discovery',
+        'consistency': 'Consistency',
+        'mastery': 'Mastery'
+    } %}
+
+    {% set category_icons = {
+        'milestones': 'bi-flag',
+        'performance': 'bi-trophy',
+        'discovery': 'bi-lightbulb',
+        'consistency': 'bi-lightning-charge',
+        'mastery': 'bi-mortarboard'
+    } %}
+
+    <!-- Achievement Categories -->
+    {% for category, category_name in category_names.items() %}
+        {% set category_achievements = achievements | selectattr('category', 'equalto', category) | list %}
+        {% if category_achievements %}
+            <div class="mb-5">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="achievement-icon">
+                        <i class="bi {{ category_icons[category] }}"></i>
+                    </div>
+
+                    <div>
+                        <h3 class="achievement-category mb-1">
+                            {{ category_name }}
+                        </h3>
+                        <p class="text-secondary small mb-0">
+                            {{ category_achievements | length }} achievements
+                        </p>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    {% for achievement in category_achievements %}
+                        {% set progress = achievement_progress[achievement.id] %}
+
+                        <div class="col-md-6 col-xl-4">
+                            <div class="card achievement-card h-100
+                                {% if progress.unlocked %}unlocked{% else %}locked{% endif %}">
+
+                                <div class="card-body p-4">
+                                    <!-- Icon and Status -->
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <div class="achievement-icon">
+                                            <i class="bi {{ achievement.icon }}"></i>
+                                        </div>
+
+                                        {% if progress.unlocked %}
+                                            <span class="achievement-status unlocked">
+                                                <i class="bi bi-check-circle-fill me-1"></i>
+                                                Unlocked
+                                            </span>
+                                        {% else %}
+                                            <span class="achievement-status locked">
+                                                <i class="bi bi-lock-fill me-1"></i>
+                                                Locked
+                                            </span>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Details -->
+                                    <h5>{{ achievement.name }}</h5>
+
+                                    <p class="mb-3">
+                                        {{ achievement.description }}
+                                    </p>
+
+                                    <!-- Progress -->
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="small fw-semibold">
+                                            {% if progress.unlocked %}
+                                                Completed
+                                            {% else %}
+                                                Progress
+                                            {% endif %}
+                                        </span>
+
+                                        <span class="small text-secondary">
+                                            {{ progress.current }}/{{ progress.target }}
+                                        </span>
+                                    </div>
+
+                                    <div class="progress mb-3">
+                                        <div
+                                            class="progress-bar"
+                                            role="progressbar"
+                                            style="width: {{ progress.percentage }}%;"
+                                            aria-valuenow="{{ progress.percentage }}"
+                                            aria-valuemin="0"
+                                            aria-valuemax="100">
+                                        </div>
+                                    </div>
+
+                                    <!-- Reward and Unlock Date -->
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="xp-reward">
+                                            <i class="bi bi-stars me-1"></i>
+                                            {{ achievement.xp_reward }} XP
+                                        </span>
+
+                                        {% if progress.unlocked and progress.unlocked_at %}
+                                            <span class="small text-secondary">
+                                                {{ progress.unlocked_at.strftime('%d %b %Y') }}
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    {% endfor %}
+
+    {% if not achievements %}
+        <div class="text-center py-5">
+            <i class="bi bi-award display-3 text-secondary"></i>
+            <h4 class="mt-3">No achievements available yet</h4>
+            <p class="text-secondary">
+                Achievements will appear here once they have been configured.
+            </p>
+        </div>
+    {% endif %}
+
+</section>
+{% endblock %}

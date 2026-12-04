@@ -1,0 +1,187 @@
+/* =========================================
+   QUIZVERSE — LEARNER ACHIEVEMENTS
+========================================= */
+.achievements-page {
+    padding-top: 3rem;
+    padding-bottom: 4rem;
+}
+
+/* Page heading */
+.achievements-page h1 {
+    color: #f1f5ff;
+    letter-spacing: -0.8px;
+}
+
+.achievements-page .text-secondary {
+    color: #aab6cc !important;
+}
+
+.achievements-page .text-primary {
+    color: #8b9cff !important;
+}
+
+/* Overall progress panel */
+.achievements-page .progress-overview {
+    background: linear-gradient(
+        135deg,
+        rgba(36, 53, 91, 0.95),
+        rgba(55, 45, 105, 0.95)
+    );
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    padding: 1.6rem;
+    color: #fff;
+    box-shadow: 0 14px 35px rgba(8, 15, 35, 0.2);
+}
+
+.achievements-page .progress-overview h2,
+.achievements-page .progress-overview h3 {
+    color: #fff;
+}
+
+.achievements-page .progress {
+    height: 10px;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.achievements-page .progress-bar {
+    background: linear-gradient(90deg, #48d6c5, #8b9cff);
+    border-radius: 20px;
+}
+
+/* Category headings */
+.achievements-page .achievement-category {
+    color: #edf2ff;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    margin-bottom: 1.2rem;
+}
+
+.achievements-page .achievement-category i {
+    color: #8b9cff;
+    margin-right: 0.5rem;
+}
+
+/* Achievement cards */
+.achievements-page .card {
+    height: 100%;
+    background: linear-gradient(
+        145deg,
+        rgba(31, 43, 70, 0.96),
+        rgba(24, 34, 57, 0.96)
+    );
+    border: 1px solid rgba(148, 163, 184, 0.16) !important;
+    border-radius: 18px !important;
+    color: #edf2ff;
+    box-shadow: 0 12px 28px rgba(5, 12, 28, 0.16) !important;
+    transition: transform 0.25s ease, border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.achievements-page .card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(139, 156, 255, 0.5) !important;
+    box-shadow: 0 18px 35px rgba(5, 12, 28, 0.25) !important;
+}
+
+.achievements-page .card h5 {
+    color: #fff;
+    font-weight: 700;
+}
+
+.achievements-page .card p {
+    color: #aab6cc;
+    line-height: 1.6;
+}
+
+/* Achievement icon */
+.achievements-page .achievement-icon {
+    width: 58px;
+    height: 58px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    font-size: 1.65rem;
+    background: rgba(139, 156, 255, 0.14);
+    color: #aab7ff;
+    border: 1px solid rgba(139, 156, 255, 0.2);
+}
+
+.achievements-page .achievement-card.unlocked .achievement-icon {
+    background: rgba(72, 214, 197, 0.14);
+    color: #55dfc9;
+    border-color: rgba(72, 214, 197, 0.25);
+}
+
+.achievements-page .achievement-card.locked {
+    opacity: 0.82;
+}
+
+.achievements-page .achievement-card.locked .achievement-icon {
+    color: #8290a8;
+    background: rgba(148, 163, 184, 0.1);
+}
+
+/* XP and status labels */
+.achievements-page .xp-reward {
+    color: #ffc76b;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.achievements-page .achievement-status {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+
+.achievements-page .achievement-status.unlocked {
+    color: #55dfc9;
+}
+
+.achievements-page .achievement-status.locked {
+    color: #aab6cc;
+}
+
+/* Individual achievement progress */
+.achievements-page .card .progress {
+    height: 7px;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.achievements-page .card .progress-bar {
+    background: linear-gradient(90deg, #7187ff, #48d6c5);
+}
+
+/* Dashboard button */
+.achievements-page .btn-outline-primary {
+    border-color: rgba(139, 156, 255, 0.55);
+    color: #b5c0ff;
+    border-radius: 10px;
+    padding: 0.65rem 1rem;
+}
+
+.achievements-page .btn-outline-primary:hover {
+    background: #7187ff;
+    border-color: #7187ff;
+    color: #fff;
+}
+
+/* Responsive adjustments */
+@media (max-width: 767.98px) {
+    .achievements-page {
+        padding-top: 2rem;
+    }
+
+    .achievements-page h1 {
+        font-size: 1.8rem;
+    }
+
+    .achievements-page .progress-overview {
+        padding: 1.2rem;
+    }
+}

@@ -211,21 +211,25 @@
                                 <h4>{{ achievement.name }}</h4>
                                 <p>{{ achievement.description }}</p>
                             </div>
-
                         </div>
                     {% endfor %}
-
                 </div>
             {% else %}
-
                 <div class="empty-state compact-empty">
                     <i class="bi bi-award"></i>
                     <h3>Your next milestone awaits</h3>
                     <p>Keep completing quizzes to unlock achievements.</p>
                 </div>
-
             {% endif %}
+
+            <div class="mt-4">
+                <a href="{{ url_for('player.achievements') }}" class="quiz-preview-link">
+                    View all achievements
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
         </section>
     </div>
+    
 </section>
 {% endblock %}
