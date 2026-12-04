@@ -13,6 +13,7 @@ from sqlalchemy import or_
 from app.extensions import db
 from app.models import Category, Quiz, Question, QuizAttempt, AttemptAnswer
 import random
+from app.services.achievements import award_achievements
 
 quiz = Blueprint("quiz", __name__, url_prefix="/quizzes")
 
@@ -24,9 +25,7 @@ def browse():
     search_query = request.args.get("q", "").strip()
     category_slug = request.args.get("category", "").strip()
     difficulty = request.args.get("difficulty", "").strip().lower()
-
     quizzes_query = Quiz.query.filter_by(is_published=True)
-
     if search_query:
         search_term = f"%{search_query}%"
         quizzes_query = quizzes_query.filter(
@@ -49,7 +48,6 @@ def browse():
         quizzes_query = quizzes_query.filter(Quiz.difficulty == difficulty)
 
     page = request.args.get("page", 1, type=int)
-
     quizzes = quizzes_query.order_by(
         Quiz.created_at.desc()
     ).paginate(
@@ -94,7 +92,6 @@ def create_quiz_attempt(selected_quiz):
         return None
 
     question_ids = [question.id for question in questions]
-
     if selected_quiz.randomize_questions:
         random.shuffle(question_ids)
 
@@ -142,7 +139,7 @@ def create_quiz_attempt(selected_quiz):
 @login_required
 def begin(slug):
     selected_quiz = Quiz.query.filter_by(
-        slug=slug,
+        slug=slug, 
         is_published=True
     ).first_or_404()
 
@@ -178,13 +175,11 @@ def start(slug):
 
     # Prepare the question sequence
     question_ids = [question.id for question in questions]
-
     if selected_quiz.randomize_questions:
         random.shuffle(question_ids)
 
     # Prepare the answer-option sequence for each question
     option_orders = {}
-
     for question in questions:
         available_options = [
             letter
@@ -242,14 +237,13 @@ def take(attempt_id):
 
     # Load all questions belonging to this quiz
     all_questions = Question.query.filter_by(quiz_id=selected_quiz.id).all()
-
     if not all_questions:
         flash("This quiz has no questions available.", "warning")
         return redirect(url_for("quiz.details", slug=selected_quiz.slug))
 
     # Restore the saved question order for this attempt
     question_map = {
-        question.id: question
+        question.id: question 
         for question in all_questions
     }
 
@@ -262,14 +256,16 @@ def take(attempt_id):
 
         # Include any questions added after this attempt was created
         ordered_ids = set(attempt.question_order)
-
         questions.extend(
             question for question in all_questions
             if question.id not in ordered_ids
         )
     else:
         # Fallback for attempts created before randomization was introduced
-        questions = sorted(all_questions, key=lambda question: (question.order or 0, question.id))
+        questions = sorted(
+            all_questions, 
+            key=lambda question: (question.order or 0, question.id)
+        )
 
     option_orders = attempt.option_orders or {}
 
@@ -300,7 +296,7 @@ def submit(attempt_id):
     questions = Question.query.filter_by(
         quiz_id=attempt.quiz_id
     ).order_by(
-        Question.order.asc(),
+        Question.order.asc(), 
         Question.id.asc()
     ).all()
 
@@ -325,19 +321,11 @@ def submit(attempt_id):
         }
 
         # Only accept an option that actually exists in the question
-        if (
-            submitted_answer not in valid_options
-            or not valid_options[submitted_answer]
-        ):
+        if (submitted_answer not in valid_options or not valid_options[submitted_answer]):
             submitted_answer = ""
 
         correct_answer = (question.correct_answer or "").strip().upper()
-
-        is_correct = (
-            bool(submitted_answer)
-            and submitted_answer == correct_answer
-        )
-
+        is_correct = (bool(submitted_answer) and submitted_answer == correct_answer)
         points_earned = question_points if is_correct else 0
 
         if is_correct:
@@ -382,12 +370,17 @@ def submit(attempt_id):
     attempt.status = "completed"
 
     try:
+        newly_awarded = award_achievements(current_user, attempt)
         db.session.commit()
+
+        for achievement in newly_awarded:
+            flash(f"Achievement unlocked: {achievement.name}!", "success")
     except Exception:
         db.session.rollback()
         raise
 
     return redirect(url_for("quiz.results", attempt_id=attempt.id))
+
 
 # =========================================
 # QUIZ RESULTS
@@ -403,9 +396,4 @@ def results(attempt_id):
     if attempt.status == "in_progress":
         return redirect(url_for("quiz.take", attempt_id=attempt.id))
 
-    return render_template(
-        "results/quiz-result.html", 
-        attempt=attempt, 
-        quiz=attempt.quiz
-    )
-
+    return render_template("results/quiz-result.html",  attempt=attempt, quiz=attempt.quiz)
