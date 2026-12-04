@@ -548,3 +548,34 @@
         font-size: 22px;
     }
 }
+
+/* ===============================================
+  ACHIEVEMENTS, UNLOCKED & ACHIEVERS STATISTICS
+================================================ */
+.stat-achievements .stat-icon {
+    background: rgba(139, 92, 246, 0.16);
+    color: #a78bfa;
+}
+
+.stat-unlocked .stat-icon {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fbbf24;
+}
+
+.stat-achievers .stat-icon {
+    background: rgba(16, 185, 129, 0.16);
+    color: #34d399;
+}
+
+.stat-achievements,
+.stat-unlocked,
+.stat-achievers {
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.stat-achievements:hover,
+.stat-unlocked:hover,
+.stat-achievers:hover {
+    transform: translateY(-3px);
+}
+
