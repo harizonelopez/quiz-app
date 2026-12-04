@@ -5,7 +5,7 @@ class Achievement(db.Model):
     __tablename__ = "achievements"
 
     id = db.Column(
-        db.Integer, 
+        db.Integer,
         primary_key=True
     )
 
@@ -22,8 +22,14 @@ class Achievement(db.Model):
     )
 
     description = db.Column(
-        db.Text, 
+        db.Text,
         nullable=False
+    )
+
+    category = db.Column(
+        db.String(50),
+        nullable=False,
+        default="milestones"
     )
 
     icon = db.Column(
@@ -46,4 +52,3 @@ class Achievement(db.Model):
 
     def __repr__(self):
         return f"<Achievement {self.name}>"
-    
