@@ -17,11 +17,9 @@ if DATABASE_URL and DATABASE_URL.startswith("postgres://"):
 
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY")
-
     SQLALCHEMY_DATABASE_URI = DATABASE_URL or (
         f"sqlite:///{BASE_DIR / 'instance' / 'quizverse.db'}"
     )
-
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     WTF_CSRF_ENABLED = True
