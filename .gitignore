@@ -58,3 +58,4 @@ dist/
 # Documentation build output
 site/
 seed_quizzes.py
+seed_achievements.py
