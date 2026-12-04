@@ -4,7 +4,8 @@ from flask import (
     redirect,
     request,
     url_for,
-    render_template
+    render_template,
+    send_file
 )
 from flask_login import current_user
 from app.models import (
@@ -24,6 +25,8 @@ from sqlalchemy import func, or_
 from app.extensions import db
 from app.forms.admin import CategoryForm, LearnerEditForm
 from app.forms.quiz import QuizForm, QuestionForm
+from werkzeug.utils import secure_filename
+from app.services.report_service import generate_learner_report
 
 
 admin = Blueprint("admin", __name__, url_prefix="/admin")
@@ -621,6 +624,36 @@ def reports():
         quiz_performance=quiz_performance,
         category_performance=category_performance,
         learner_performance=learner_performance
+    )
+
+
+@admin.route("/reports/learner/<int:learner_id>/download")
+def download_learner_report(learner_id):
+    learner = User.query.filter_by(
+        id=learner_id, role="player"
+    ).first_or_404()
+
+    attempts = (
+        QuizAttempt.query
+        .filter_by(
+            user_id=learner.id,
+            status="completed"
+        )
+        .order_by(
+            QuizAttempt.completed_at.desc(),
+            QuizAttempt.started_at.desc()
+        )
+        .all()
+    )
+
+    pdf_buffer = generate_learner_report(learner, attempts)
+    safe_username = secure_filename(learner.username) or "learner"
+
+    return send_file(
+        pdf_buffer,
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=f"quizverse_report_{safe_username}.pdf"
     )
 
 
