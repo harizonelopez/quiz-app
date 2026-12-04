@@ -700,4 +700,58 @@
     }
 }
 
+/* ==============================
+   REPORT ACTIONS LINKS
+=================================*/
+.report-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.report-actions .report-view-learner {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.report-actions .report-view-learner:first-child {
+    background: rgba(99, 102, 241, 0.12);
+    color: #818cf8;
+    border: 1px solid rgba(129, 140, 248, 0.2);
+}
+
+.report-actions .report-view-learner:first-child:hover {
+    background: rgba(99, 102, 241, 0.22);
+    color: #a5b4fc;
+    transform: translateY(-2px);
+}
+
+.report-actions .report-view-learner:last-child {
+    background: rgba(16, 185, 129, 0.12);
+    color: #34d399;
+    border: 1px solid rgba(52, 211, 153, 0.2);
+}
+
+.report-actions .report-view-learner:last-child:hover {
+    background: rgba(16, 185, 129, 0.22);
+    color: #6ee7b7;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .report-actions {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
 
