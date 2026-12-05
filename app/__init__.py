@@ -9,11 +9,6 @@ def create_app(config_name=None):
     config_name = config_name or os.getenv("FLASK_CONFIG", "development")
     app.config.from_object(config.get(config_name, config["default"]))
 
-    # Debug logs for the database
-    print("DEPLOYMENT CONFIG:", config_name)
-    print("DATABASE CONFIG:", app.config["SQLALCHEMY_DATABASE_URI"].split("://")[0])
-    print("DATABASE URL PRESENT:", bool(os.getenv("DATABASE_URL")))
-
     if not app.config.get("SECRET_KEY"):
         raise RuntimeError("SECRET_KEY missing. Set it in the .env file.")
 
