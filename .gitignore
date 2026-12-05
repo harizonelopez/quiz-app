@@ -59,3 +59,4 @@ dist/
 site/
 seed_quizzes.py
 seed_achievements.py
+migrate_sqlite_to_neon.py
